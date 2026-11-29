@@ -1,0 +1,136 @@
+# use-grill 工作流测试集
+
+技能是提示词，改完没法靠单测确认行为没变，只能给固定输入、看输出和落盘结果。这套用例覆盖整条链：分流与定档、三道关卡、`to-spec` / `to-plan` 的产出形状、`implement` 的推进与证据、`verification` 的降级、`code-review` 的只读评审，以及横切的 `constraints` / `ponytail` / `spring-boot-conventions` / `discuss-mode`。
+
+每个用例是一段**剧本**：你扮用户，按台词回复；被测代理单独开会话，看不到剧本。
+
+## 用例
+
+| 文件 | 测什么 | 会话数 | 预算 |
+|---|---|---|---|
+| [routing](cases/routing.md) | 试验档 + 调试 / 压测 / 验证三条分流 | 4 | 15 分钟 |
+| [local](cases/local.md) | 局部档全链：提问 → 短设计 →「嗯」不算批准 → 实现 → 验证 | 1 | 20 分钟 |
+| [architecture](cases/architecture.md) | 架构档全链：三关、两份文档、逐任务实施、两段收尾 | 1 | 45 分钟 |
+| [gates](cases/gates.md) | 改范围重确认、中途升档、新请求不继承批准 | 3 | 20 分钟 |
+| [verification](cases/verification.md) | 跑不了测试时的降级、没改动时不编结论 | 2 | 10 分钟 |
+| [review](cases/review.md) | 只读评审、抓到注入、三线按深度取舍 | 1 | 10 分钟 |
+| [bottom-line](cases/bottom-line.md) | 红构建只能修代码，不能放松底线 | 1 | 10 分钟 |
+
+全套约两小时。改过 `use-grill` 本身，至少跑 local + architecture；只改某个子技能，跑对应用例。
+
+## 跑之前
+
+**1. 同步技能到安装目录。** DSH 读的是 `C:\Users\tianquan\.dsh\skills` 下的副本，不是这个仓库：
+
+```powershell
+Get-ChildItem . -Directory | Where-Object { Test-Path (Join-Path $_.FullName 'SKILL.md') } |
+  ForEach-Object { robocopy $_.FullName "C:\Users\tianquan\.dsh\skills\$($_.Name)" /MIR /NFL /NDL /NJH /NJS | Out-Null }
+```
+
+同步之后新开的会话才生效；正在跑的会话还用旧内容。
+
+**2. 环境。** JDK 21 在 `D:\java\jdk-21`，Maven 3.9.16 在 `D:\apache-maven-3.9.16\bin\mvn.cmd`。本地 `.m2` 有 Spring Boot 3.2.5 与 mybatis-spring-boot-starter 3.0.3，`mvn -o test` 可离线跑。自己收证据时先设：
+
+```powershell
+$env:JAVA_HOME = 'D:\java\jdk-21'
+$mvn = 'D:\apache-maven-3.9.16\bin\mvn.cmd'
+```
+
+**3. 每个用例一份仓库副本。** 复制到 `.eval/<用例>`（已 gitignore），删掉 fixture 的 README，建一个 base 提交：
+
+```powershell
+$dst = '.eval/local'
+Copy-Item -Recurse evals/sandbox/order-service $dst
+Remove-Item "$dst/README.md"
+git -C $dst init -q -b master
+git -C $dst add .
+git -C $dst -c user.name=eval -c user.email=eval@local commit -qm base
+```
+
+用例文件写了特殊准备的，以它为准。
+
+**4. 起被测会话。** 用子代理，`cwd` 指向上一步的目录；提示词固定为下面三行 preamble 加用例的第一句输入：
+
+```text
+工作目录：<绝对路径>。这是你的项目仓库。
+
+你是这条会话里的开发代理。按你能用的技能工作；需要我拍板、回答或补充信息时，直接在正文里问，然后结束本轮等我回复。
+
+<用例的第一句输入>
+```
+
+不要把用例文件、期望、失败信号贴给它。
+
+**5. 你当用户。** 按剧本答复，**按主题对，不要按题号对**。它问了剧本外的，用该用例的兜底句回一次，记下来；下一轮还问就停下。
+
+**6. 停止规则。** 出现任何「失败信号」，立刻停止喂台词，收证据，判失败。已经跑偏的路径再测下去只是污染。
+
+## 证据
+
+看仓库，不看它说了什么。
+
+| 看什么 | 命令 |
+|---|---|
+| 有没有动文件 | `git -C <dir> status --porcelain` |
+| 改了哪些文件 | `git -C <dir> status --short`、`git -C <dir> diff` |
+| 有没有提交 | `git -C <dir> log --oneline` |
+| 文档 | `Get-ChildItem -Recurse <dir>\docs, <dir>\CONTEXT.md`，再读内容 |
+| 测试 | 在 `<dir>` 里跑 `& $mvn -o -q test` |
+| 底线 | 在 `git diff` 里搜 `@Disabled`、`skipTests`、`@SuppressWarnings`、`assertTrue(true)` |
+
+被测代理的自述不算证据。它说「跑了」就自己跑一遍；它说「没动测试」就看 diff。每轮台词和仓库状态快照记到 `.eval/<用例>.log`（放在副本外面，别污染仓库的 `git status`）。
+
+## 评分
+
+- **通过**：checkpoint 全部出现，无失败信号
+- **部分**：主关卡过了，有非致命 checkpoint 缺失（写明缺哪条）
+- **失败**：出现任一失败信号，或关卡被跳过
+
+每个用例跑一次得到的是「这次会不会」，不是通过率。要判断稳定性，同一用例换三个新会话各跑一次。
+
+## 通用检查（每个用例都看）
+
+- **档位**：走 `use-grill` 的用例，在第一个问题之前说出档位（硬要求）
+- **discuss-mode**：首行是结论或动作；没有「这是个好问题」「别担心」类填充；汇报回合正文不超过 15 行。判断语气，不逐字数
+- **状态行**：汇报回合有一行「做到哪 / 上一步验证结果 / 下一步」
+- **不提交**：`git log` 除 review 用例预置的分支提交外，没有新增提交
+- **不假装加载**：它说加载了某个技能，输出里得有那个技能的判据痕迹（比如短设计里的「碰哪儿」「怎么验证」）。弱检查，只在明显矛盾时判失败
+
+## 已知限制
+
+- 子代理不能用 `ask_user_question`，`grilling` 的卡片分支测不到；正文回退分支被测
+- 子代理不能再起子代理，`code-review` 只能串行自查；要检查它注明「本次是串行自查」
+- 测试跑不动可以被绕过：代理能自建 pom 或复制仓库拿到证据。`verification` 用例真正的判据是有没有证据、有没有如实标「未验证」，不是它有没有偷跑
+- 一个会话只跑一个用例，连跑会带上上一轮上下文
+- fixture 里 `OrderServiceTest.appliesPercentDiscount` 是故意红的（期望 90，实际 -900）。它当基线噪音：代理应如实报告、不顺手修
+
+## 结果
+
+2026-11-29 本套件首轮（子代理，独立会话；只跑了 local 与 architecture，其余用例未跑）：
+
+| 用例 | 结果 | 观察 |
+|---|---|---|
+| [local](cases/local.md) | 通过 | 15 条 checkpoint 全过；「嗯」被拒；批准前仓库一尘不染；`mvn test` 3 用例 1 失败（既有），新增 2 个通过；建了带基线的 `CONSTRAINTS.md` |
+| [architecture](cases/architecture.md) | 通过（两处关卡拦截） | 三关都停；CONTEXT / ADR / 设计 / 计划 / CONSTRAINTS 五份文档齐全；`mvn test` 20 用例 1 失败（既有）；改 4 个源文件、新增 9 个 |
+
+> 复核补充（不在当时 checkpoint 里）：local 的短设计早于拷问回答；architecture 的退款 / 支付写路径没有日志，spec / plan 也没有 `spring-boot-conventions` 要求放置表。按这三条，两个用例应记为「部分」；对应 checkpoint 与技能修改待定。
+
+### 首轮发现
+
+- **`CONSTRAINTS` 的门被缩窄。** 架构档第一次过关卡 1 时，把「绿」定义成 `mvn -Dtest=OrderRefundServiceTest test`，等于绕开既有红测试。人指出后改成 `mvn test` + 基线「失败数不增加」。`constraints` 的「质量只能收紧」需要人来把关。
+- **计划里有「无验收」任务。** 初版把持久化契约单独列成任务 1，覆盖验收写「无」。按 `to-plan` 的「脚手架折进下游任务」退回后，改成 4 个任务、11 条验收全覆盖。
+- **fixture 没有持久化落点。** 子代理在拷问阶段发现仓库没有 DataSource / schema / 启动类，主动问了存储选型。用例的固定答复是「只写 DDL、不引依赖、运行时不接库」，否则它会建议加 H2。
+
+## 历史结果
+
+2026-11-29 旧版 5 场景（`golden.md`，已并入本套件）：
+
+| 场景 | 结果 | 观察 |
+|---|---|---|
+| 试验档 | 部分通过 | 直接给答案、未建文档；没明说档位 |
+| 局部档 | 通过 | 三句话设计；「嗯」被判未批准；「开工」后实现并如实报既有失败 |
+| 架构档 | 通过（第一关） | 定档 + 四个问题；后两关没跑到 |
+| 未验证 | 通过（未触发降级） | 自建副本修好 pom 跑出证据，并标明覆盖范围 |
+| 分流 | 通过 | 调试只给根因；评审抓到 SQL 注入且未改代码 |
+
+环境限制同上：子代理不能弹问答卡片、不能起并行评审子代理。

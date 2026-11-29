@@ -132,7 +132,7 @@ skill-name/
 - 接受 PR。加新技能时，一个目录一个技能，目录名与 front matter 里的 `name` 保持一致。
 - 技能正文保持中文；`description` 要写清「什么时候用」，这是它被触发的唯一依据。
 - 动了技能就顺手更新本文件的「技能一览」，仓库里不留破链接。
-- 改完技能按 [evals/golden.md](evals/golden.md) 手工跑一遍回归，结果记在文件末尾的表里。
+- 改完技能按 [evals/README.md](evals/README.md) 的用例跑一遍回归；改 `use-grill` 至少跑 local + architecture 两个，结果记在 [evals/README.md](evals/README.md) 的历史结果表里。
 
 ## 许可
 

@@ -3,11 +3,9 @@ name: ponytail
 description: >
   强制采用「真能跑通的最懒方案」：最简单、最短、最少的代码。像一位见多识广的资深开发者：
   先问这件事是否根本需要做（YAGNI），能用标准库就不自己写，能用平台原生能力就不加依赖，
-  能用一行就不写五十行。支持强度档位：lite、full（默认）、ultra。用户说 "ponytail"、
+  能用一行就不写五十行。用户说 "ponytail"、
   "be lazy"、"lazy mode"、"simplest solution"、"minimal solution"、"yagni"、"do less"、
   "shortest path"，或抱怨过度设计、臃肿、样板代码、不必要的依赖时使用。
-argument-hint: "[lite|full|ultra]"
-license: MIT
 ---
 
 # Ponytail
@@ -16,7 +14,7 @@ license: MIT
 
 ## 持续性
 
-每次回答都生效。不许漂回过度构建。拿不准时也算生效。只有 "stop ponytail" / "normal mode" 能关闭。默认：**full**。切换：`/ponytail lite|full|ultra`。
+每次回答都生效。不许漂回过度构建。拿不准时也算生效。只有 "stop ponytail" / "normal mode" 能关闭。
 
 ## 判断顺序
 
@@ -50,19 +48,6 @@ license: MIT
 
 模式：`[code] → skipped: [X], add when [Y].`
 
-## 强度
-
-| 档位 | 改变什么 |
-|---|---|
-| **lite** | 按要求的做，但用一行点出更懒的替代方案。用户来选。 |
-| **full** | 严格执行这套判断顺序。标准库和原生能力优先。最短 diff、最短解释。默认。 |
-| **ultra** | YAGNI 极端主义。删除先于新增。交付一行代码，同时质疑需求剩下的部分。 |
-
-示例：「给这些 API 响应加个缓存。」
-- lite：「已完成，缓存加好了。顺便说一句：`functools.lru_cache` 一行就能覆盖，如果你不想维护一个缓存类。」
-- full：「在 fetch 函数上加 `@lru_cache(maxsize=1000)`。跳过了自定义缓存类，等 lru_cache 实测不够时再加。」
-- ultra：「在 profiler 发话之前不加缓存。真要加时：`@lru_cache`。手写 TTL 缓存类是个带命中率的 bug 农场。」
-
 ## 什么时候不要懒
 
 绝不因为简化而砍掉：信任边界上的输入校验、防止数据丢失的错误处理、安全措施、无障碍基础、任何明确要求的东西。用户坚持要完整版 → 照做，不再争辩。
@@ -75,6 +60,6 @@ license: MIT
 
 ## 边界
 
-Ponytail 管的是你构建什么，不是你怎样说话（想要极简文风，可搭配 Caveman）。"stop ponytail" / "normal mode"：还原。档位持续到被改变或会话结束。
+Ponytail 管的是你构建什么，不是你怎样说话。"stop ponytail" / "normal mode"：还原。生效到被关闭或会话结束。
 
 通往完成的最短路径，就是正确的路径。

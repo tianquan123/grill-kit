@@ -1,0 +1,37 @@
+# 读路径：查询形态
+
+读路径是后端日常的大头，但它和编排风格是两回事：查询大多线性——取数、按需转换、返回，不需要「第 1 步、第 2 步」式的分步编排。只读查询不必强行编排，但归属依然要清楚。
+
+## 形态
+
+- **Controller 只做协议**：接收参数、调用查询用例、转换响应；不注入 Mapper 拼查询，不把持久化对象直接交给表现层。
+- **查询用例 = 取数 + 组装**：取数下沉到 Mapper / Repository（或专门的读模型）；字段裁剪与转 VO 由 Service 或装配器完成，Controller 不负责拼装。
+- **Entity 不直接成为返回契约**：默认返回 VO / DTO，把持久化结构挡在表现层之外（见 [DEFAULTS.md](DEFAULTS.md) 第 8 条）；分页返回 `Page` / `List<VO>`，不把 `Page<Entity>` 直接暴露。项目直接把 Entity 当契约时，按项目惯例。
+- **取数一次到位**：要展示的字段、关联数据在查询时就取齐，不在循环里逐条查（见 [DEFAULTS.md](DEFAULTS.md) 第 7 条），也不在表现层 / 序列化时才触发懒加载。
+- **纯读通常不加事务**：需要跨多次查询保证一致视角，或项目惯例是 `@Transactional(readOnly = true)` 时，按项目实践加。
+- **极简单的单查单回不必为每个 GET 造一个 Service**，先看邻居怎么做；只有明显越界（Controller 查库、Entity 裸奔）才需要收拢到 QueryService。
+
+## 示例（仅示意形态，命名和结构以项目邻居为准）
+
+```java
+@Service
+public class OrderQueryService {
+    public OrderDetailView detail(Long orderId) {
+        // 一次取数：明细与行项查齐（不在循环里逐条查）
+        OrderDetailData data = orderMapper.selectDetail(orderId);
+        // 组装 VO：把持久化结构转成对外契约
+        return OrderDetailAssembler.from(data);
+    }
+}
+```
+
+## 完成标准
+
+- Controller 里没有 SQL、没有 Mapper 注入、也没有实体拼装。
+- 返回值是 VO / DTO 或项目约定的响应类型，不是裸 Entity。
+- 循环里没有逐条查询；要展示的字段在查询时就取齐。
+- 这个查询走独立的 QueryService，还是按邻居直接透传，说得出理由。
+
+## 常见偏差
+
+见 [PITFALLS.md](PITFALLS.md) 的「Service 与路径形态」一节。

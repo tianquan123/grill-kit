@@ -13,7 +13,7 @@ use-grill ──► grilling ──► to-spec ──► to-plan ──► imple
 
 局部档与试验档不跑完整主链，链长见 [use-grill](use-grill/SKILL.md) 的「编排」表。
 
-`discuss-mode` 与 `constraints` 不在这条链上，它们是贯穿全线的**横切两层**：前者是**输出协议**，链上每一轮按它的格式说话，`use-grill` 强制依赖它——开工时必须先加载；后者是**质量底线**，即这个仓库「绿」的定义，链上每个「声称通过」的点都以它为准，`use-grill` 开工时会先读它（存在的话）。
+`discuss-mode` 与 `constraints` 不在这条链上，它们是贯穿全线的**横切两层**：前者是**输出协议**，链上每轮按它说，`use-grill` 开工时必须先加载它；后者是**质量底线**，即这个仓库「绿」的定义，链上每个「声称通过」的点都以它为准，`use-grill` 开工时会先读它（存在的话）。
 
 贯穿全套技能的一条底线：**随任务简单而缩水的是产出物，永远不是批准。**
 
@@ -35,7 +35,7 @@ use-grill ──► grilling ──► to-spec ──► to-plan ──► imple
 ```bash
 git clone https://github.com/tianquan123/grill-kit.git
 
-# 最小入口：use-grill 硬依赖 discuss-mode，grilling 是它的下一步；写代码的局部档还需要 ponytail
+# 最小入口：use-grill 强制加载 discuss-mode，grilling 是它的下一步；写代码的局部档还需要 ponytail
 cp -r grill-kit/use-grill grill-kit/discuss-mode grill-kit/grilling grill-kit/ponytail ~/.claude/skills/   # Claude Code
 cp -r grill-kit/use-grill grill-kit/discuss-mode grill-kit/grilling grill-kit/ponytail "$DSH_HOME/skills/" # DSH
 
@@ -43,7 +43,7 @@ cp -r grill-kit/use-grill grill-kit/discuss-mode grill-kit/grilling grill-kit/po
 cp -r grill-kit/{use-grill,grilling,discuss-mode,to-spec,to-plan,implement,ponytail,verification,code-review,constraints,tdd,debugging,domain-modeling,codebase-design,spring-boot-conventions} ~/.claude/skills/
 ```
 
-无构建依赖：技能是纯 Markdown 加 YAML front matter，不需要构建，也不需要运行时。但技能之间有硬依赖——`use-grill` 依赖 `discuss-mode`，架构档还会依次加载 `to-spec`、`to-plan`、`implement`；写代码前，`use-grill` 会加载配套技能 `ponytail`，后端任务还会加载 `spring-boot-conventions`，`implement` 依赖这些预载。
+无构建依赖：技能是纯 Markdown 加 YAML front matter，不需要构建，也不需要运行时。技能之间有依赖——`use-grill` 会强制加载 `discuss-mode`，架构档还会依次加载 `domain-modeling`、`to-spec`、`to-plan`、`implement`；写代码前，`use-grill` 会加载配套技能 `ponytail`，后端任务还会加载 `spring-boot-conventions`，`implement` 依赖这些预载。
 
 ## 使用
 
@@ -69,7 +69,7 @@ cp -r grill-kit/{use-grill,grilling,discuss-mode,to-spec,to-plan,implement,ponyt
 【打开讨论模式】本次会话按结论先行、取舍讲透、不写安抚语输出；说 normal mode 关闭。
 ```
 
-技能既可以被模型按 `description` 自动选中，也可以由别的技能显式加载——`use-grill` 会按关卡依次加载 `discuss-mode`、`to-spec`、`to-plan`、`implement`，写代码前再加载 `ponytail`；动结构的改动先加载 `codebase-design` 取词汇，后端任务再加载 `spring-boot-conventions` 取落点。哪一步必须停下来等人，由 `use-grill` 的关卡决定，而不是靠技能本身拒绝加载。
+技能既可以被模型按 `description` 自动选中，也可以由别的技能显式加载——`use-grill` 在开工时加载 `discuss-mode`，再按关卡加载 `to-spec`、`to-plan`、`implement`，写代码前再加载 `ponytail`；动结构的改动先加载 `codebase-design` 取词汇，后端任务再加载 `spring-boot-conventions` 取落点。哪一步必须停下来等人，由 `use-grill` 的关卡决定，而不是靠技能本身拒绝加载。
 
 ## 技能一览
 
@@ -89,7 +89,7 @@ cp -r grill-kit/{use-grill,grilling,discuss-mode,to-spec,to-plan,implement,ponyt
 | [codebase-design](codebase-design/SKILL.md) | 重构与深模块（接口小、内部实现多）的共享词汇：模块、接口、深度、接缝、适配器、删除检验；小接口藏大行为 | 重构代码或项目、拆分或合并模块、重新设计接口时 |
 | [spring-boot-conventions](spring-boot-conventions/SKILL.md) | Spring Boot 后端的职责归属、分层与拆分：先读邻居，再判断 Controller / Service / 持久层 / Client 的放置位置；写路径默认分步编排、读路径由 QueryService 取数并组装 VO | 新增或修改 Spring Boot 后端代码时；`use-grill` 在写设计前按项目情况加载 |
 | [ponytail](ponytail/SKILL.md) | 极简实现：按「需不需要做 → 已有 → 标准库 → 平台原生 → 已装依赖 → 一行」的顺序逐级判断，只写能跑通的最少代码 | 要写代码时；`use-grill` 在进入实现前加载（试验档除外） |
-| [discuss-mode](discuss-mode/SKILL.md) | 讨论与汇报的输出协议：结论先行、事实/推断分清、方案给取舍、风险直说、只留有用的信息 | 想砍掉填充、客套和跑题时；说 `/discuss-mode` 开启（模式开关） |
+| [discuss-mode](discuss-mode/SKILL.md) | 讨论与汇报的输出协议：结论先行、事实/推断分清、方案给取舍、风险直说、只留有用的信息 | 想砍掉填充、客套和跑题时；说 `/discuss-mode` 开启（模式开关）；链上由 `use-grill` 强制加载 |
 
 `tdd` / `debugging` / `domain-modeling` / `codebase-design` 是配套技能，在对应环节被主链调用，也可以单独使用；`spring-boot-conventions` 同理，由 `use-grill` 在写设计前按项目情况加载；它与 `codebase-design` 共用一套词汇——后者给术语与原则，前者给 Spring 落点与判据，并在文中指回后者。两者要不要同时加载，看这次动的是不是**结构**（矩阵见 `use-grill` 的「写代码前的加载」）。`ponytail` 也是配套技能，由 `use-grill` 在进入实现前加载（试验档除外）。
 
@@ -133,6 +133,8 @@ skill-name/
 
 ## 许可
 
-`UNLICENSED`：本仓库尚未声明开源许可，在加入 `LICENSE` 文件之前保留所有权利。
+除 `ponytail/` 目录外，本仓库为 `UNLICENSED`：尚未声明开源许可，在加入 `LICENSE` 文件之前保留所有权利。
+
+`ponytail/` 是 [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) 的中文移植，沿用原项目的 MIT 许可；版权与许可全文见 [ponytail/NOTICE.md](ponytail/NOTICE.md)。该目录的移植与修改版权归 tianquan123。
 
 所有者：[tianquan123](https://github.com/tianquan123)。

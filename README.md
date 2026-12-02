@@ -83,7 +83,7 @@ cp -r grill-kit/{use-grill,grilling,discuss-mode,to-spec,to-plan,implement,ponyt
 | [verification](verification/SKILL.md) | 证据先于断言：没有本次实际跑出来的证据，不许说完成 / 修好 / 通过 | 声称完成之前；验证条件不允许时走显式降级路径 |
 | [constraints](constraints/SKILL.md) | 把这个仓库的「绿」写成 `.docs/CONSTRAINTS.md`（命令 + 底线），并在声称通过前核对这次 diff 有没有放松它 | 仓库没有成文质量门时；要跑构建 / 测试 / 静态检查时；想改测试或阈值让它变绿时 |
 | [code-review](code-review/SKILL.md) | 对一次改动按固定点做评审：Standards（是否合规范）、Spec（是否符合意图，简单改动可省）与质审（代码质量与风险）三条线按深度取舍，各配一个并行子代理，发现按 CRITICAL→INFO 分档 | 评审分支、PR、进行中的改动，或「从 X 起评审」 |
-| [tdd](tdd/SKILL.md) | 红 → 绿循环的参考：什么算值得留下的测试、放哪里、有哪些反模式；重构另走独立任务；与 `ponytail` 的分工：它定验证规模、`tdd` 定红→绿节奏 | 想测试先行构建功能或修 bug，提到 "red-green" 时 |
+| [tdd](tdd/SKILL.md) | 红 → 绿循环的参考：Spring Boot 业务逻辑单测（JUnit 5 + Mockito + AssertJ，不启上下文、不连库）、什么算值得留下的测试、放哪里、有哪些反模式；重构另走独立任务；与 `ponytail` 的分工：它定验证规模、`tdd` 定红→绿节奏 | 想测试先行构建功能、修 bug 或给业务逻辑补单测时 |
 | [debugging](debugging/SKILL.md) | 先找根因，后谈修复；症状消失不等于问题解决 | 遇到报错、测试失败、行为不符预期，在提出任何修复之前 |
 | [domain-modeling](domain-modeling/SKILL.md) | 主动构建并打磨项目的领域模型，维护 `.docs/CONTEXT.md` 与 ADR | 讨论代码库术语、记录或修改 ADR 时 |
 | [codebase-design](codebase-design/SKILL.md) | 重构与深模块（接口小、内部实现多）的共享词汇：模块、接口、深度、接缝、适配器、删除检验；小接口藏大行为 | 重构代码或项目、拆分或合并模块、重新设计接口时 |

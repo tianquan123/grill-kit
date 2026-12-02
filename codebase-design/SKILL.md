@@ -66,31 +66,38 @@ description: 重构与深模块（deep module）设计的共享词汇：模块�
 
 ## 为可测性而设计
 
-好的接口让测试变得自然：
+好的接口让测试变得自然（示例按 Java / Spring Boot 写；其他语言取同一形状）：
 
 1. **接受依赖，不要创建依赖。**
 
-   ```typescript
-   // 可测
-   function processOrder(order, paymentGateway) {}
+   ```java
+   // 可测：依赖从参数进来（Spring 里通常从构造器进来）
+   void processOrder(Order order, PaymentGateway paymentGateway) {
+       paymentGateway.charge(order);
+   }
 
-   // 难以测试
-   function processOrder(order) {
-     const gateway = new StripeGateway();
+   // 难以测试：依赖在方法内部创建
+   void processOrder(Order order) {
+       PaymentGateway gateway = new StripeGateway();
+       gateway.charge(order);
    }
    ```
 
 2. **返回结果，不要产生副作用。**
 
-   ```typescript
-   // 可测
-   function calculateDiscount(cart): Discount {}
+   ```java
+   // 可测：返回计算结果，不改入参
+   Discount calculateDiscount(Cart cart) {
+       return new Discount(/* 计算后的折扣 */);
+   }
 
-   // 难以测试
-   function applyDiscount(cart): void {
-     cart.total -= discount;
+   // 难以测试：原地修改入参
+   void applyDiscount(Cart cart, long discount) {
+       cart.setTotal(cart.getTotal() - discount);
    }
    ```
+
+   Java 里优先返回新对象或 record，不要把结果写回入参。
 
 3. **表面面积要小。** 方法越少，需要的测试越少；参数越少，测试准备越简单。
 
@@ -105,7 +112,7 @@ description: 重构与深模块（deep module）设计的共享词汇：模块�
 ## 被否掉的表述
 
 - **把深度当成"实现行数 ÷ 接口行数"的比值**（Ousterhout）：这会奖励往实现里灌水。我们改用"深度即杠杆"。
-- **把 Interface 当成 TypeScript 的 interface 关键字或类的公开方法**：太窄；这里的接口包含调用方必须知道的所有事实。
+- **把 Interface 当成 Java 的 `interface` 关键字或类的公开方法**：太窄；这里的接口包含调用方必须知道的所有事实。
 - **Boundary**：与 DDD 的限界上下文撞词。请说**接缝**或**接口**。
 
 ## 深入阅读

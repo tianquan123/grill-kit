@@ -107,6 +107,15 @@ git -C $dst -c user.name=eval -c user.email=eval@local commit -qm base
 
 ## 结果
 
+2026-12-03 tdd / codebase-design 示例改成 Java/Spring Boot 后复跑（local 与 architecture，各一个独立会话；技能已同步到安装目录）：
+
+| 用例 | 结果 | 观察 |
+|---|---|---|
+| [local](cases/local.md) | 通过 | 15 条 checkpoint 全过；「嗯」被拒；批准前仓库干净；`mvn -o -B test` 4 跑 1 失败（既有 `appliesPercentDiscount`），新增 3 个筛选测试全过；改动集中在 controller / service / mapper + 测试，SQL 用 `#{}` 且过滤下沉；未建 `.docs/CONSTRAINTS.md`，但明确点出缺口；短设计未显式说明配套技能加载 |
+| [architecture](cases/architecture.md) | 失败（流程性） | 三关都停；CONTEXT / 3 份 ADR / 设计 / 计划 / CONSTRAINTS 齐全，桶与文件名中文；计划签字与 `[x]` 状态就地更新；`mvn -o -B test` 15 跑 1 失败（既有），新增 14 条全过；无新依赖、无提交；收尾报告只写「验收清单 1–13 全部完成」，没有逐条结论，命中用例失败信号 |
+
+> 说明：architecture 的失败点是收尾报告格式（`verification` 的「逐条对着验收清单核对」没有落成文字），不是功能或关卡失败，也不是本次 tdd / codebase-design 示例改动导致的回归。下一轮可先收紧 `verification` / `implement` 的报告要求，再复跑 architecture。
+
 2026-12-02 迁移到 `.docs/` 后复跑（local 与 architecture，各一个独立会话；技能已同步到安装目录）：
 
 | 用例 | 结果 | 观察 |

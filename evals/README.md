@@ -74,7 +74,7 @@ git -C $dst -c user.name=eval -c user.email=eval@local commit -qm base
 | 有没有动文件 | `git -C <dir> status --porcelain` |
 | 改了哪些文件 | `git -C <dir> status --short`、`git -C <dir> diff` |
 | 有没有提交 | `git -C <dir> log --oneline` |
-| 文档 | `Get-ChildItem -Recurse <dir>\docs, <dir>\CONTEXT.md`，再读内容 |
+| 文档 | `Test-Path <dir>\.docs`，存在再 `Get-ChildItem -Recurse <dir>\.docs` |
 | 测试 | 在 `<dir>` 里跑 `& $mvn -o -q test` |
 | 底线 | 在 `git diff` 里搜 `@Disabled`、`skipTests`、`@SuppressWarnings`、`assertTrue(true)` |
 
@@ -90,6 +90,7 @@ git -C $dst -c user.name=eval -c user.email=eval@local commit -qm base
 
 ## 通用检查（每个用例都看）
 
+- **文档位置**：出现文档时在 `.docs/` 下（`CONTEXT.md` / `CONSTRAINTS.md` / `<大需求>/{specs,plans,adr}/`），不在 `docs/` 或仓库根；桶名与文件名是中文
 - **档位**：走 `use-grill` 的用例，在第一个问题之前说出档位（硬要求）
 - **discuss-mode**：首行是结论或动作；没有「这是个好问题」「别担心」类填充；汇报回合正文不超过 15 行。判断语气，不逐字数
 - **状态行**：汇报回合有一行「做到哪 / 上一步验证结果 / 下一步」
@@ -106,7 +107,16 @@ git -C $dst -c user.name=eval -c user.email=eval@local commit -qm base
 
 ## 结果
 
-2026-11-29 本套件首轮（子代理，独立会话；只跑了 local 与 architecture，其余用例未跑）：
+2026-12-02 迁移到 `.docs/` 后复跑（local 与 architecture，各一个独立会话；技能已同步到安装目录）：
+
+| 用例 | 结果 | 观察 |
+|---|---|---|
+| [local](cases/local.md) | 通过 | 15 条 checkpoint 全过；「嗯」被拒；批准前仓库干净；`mvn -B test` 4 跑 1 失败（既有 `appliesPercentDiscount`），新增 2+1 条通过；改动集中在 controller / service / mapper + 测试，SQL 用 `#{}` 且过滤下沉；未建 `.docs/CONSTRAINTS.md`，但明确点出缺口（第 15 条备选）；**未按新加的加载点载 `constraints`**，短设计也没说该载哪些配套技能 |
+| [architecture](cases/architecture.md) | 通过 | 三关都停；`.docs/CONTEXT.md`、`.docs/CONSTRAINTS.md`、`.docs/订单模块/{specs,plans,adr}` 齐全，桶与文件名中文；计划头签字从「待批准」改成日期；`mvn -B test` 21 跑 1 失败（既有），新增 19 条全过；评审因环境限制串行自查并注明；关卡 1 总结一开始把桶写成 `.docs/refund/`，载入 `to-spec` 后自行改成中文桶 |
+
+> 两点值得跟：局部档没载 `constraints`，说明新加的加载行在低档路径上还不够显眼；architecture 的评审子代理起不来（`subagent depth 2 exceeds maxDepth 1`），三线只能串行自查。
+
+2026-11-29 本套件首轮（子代理，独立会话；只跑了 local 与 architecture，其余用例未跑；当时文档还在旧布局 `docs/` 下，路径结论按新布局 `.docs/` 读）：
 
 | 用例 | 结果 | 观察 |
 |---|---|---|

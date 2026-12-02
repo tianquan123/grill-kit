@@ -11,44 +11,54 @@ description: 构建并打磨项目的领域模型。用于讨论代码库术语�
 
 ## 文件结构
 
+文档全在 `.docs/` 下：仓库级的放 `.docs/` 顶层，其余按大需求分桶。
+
 多数仓库只有一个上下文：
 
-```
+```text
 /
-├── CONTEXT.md
-├── docs/
-│   └── adr/
-│       ├── 0001-event-sourced-orders.md
-│       └── 0002-postgres-for-write-model.md
+├── .docs/
+│   ├── CONTEXT.md                    ← 术语 + 不变量
+│   ├── adr/                          ← 跨大需求的决策
+│   │   ├── 0001-事件溯源订单.md
+│   │   └── 0002-写模型用-Postgres.md
+│   └── 用户登录模块/                  ← 一个大需求
+│       ├── specs/
+│       ├── plans/
+│       └── adr/                      ← 该需求内的决策
 └── src/
 ```
 
-若根目录存在 `CONTEXT-MAP.md`，说明仓库有多个上下文。该地图指向每一个上下文所在的位置：
+若 `.docs/CONTEXT-MAP.md` 存在，说明仓库有多个上下文。该地图指向每一个上下文所在的位置：上下文各自的 `CONTEXT.md` 在 `.docs/contexts/<ctx>/` 下（`<ctx>` 取代码里的目录名），`.docs/` 仍按大需求分桶：
 
-```
+```text
 /
-├── CONTEXT-MAP.md
-├── docs/
-│   └── adr/                          ← 系统级决策
-├── src/
-│   ├── ordering/
-│   │   ├── CONTEXT.md
-│   │   └── docs/adr/                 ← 该上下文专属决策
-│   └── billing/
-│       ├── CONTEXT.md
-│       └── docs/adr/
+├── .docs/
+│   ├── CONTEXT-MAP.md
+│   ├── adr/                          ← 跨大需求的决策
+│   ├── contexts/
+│   │   ├── ordering/CONTEXT.md
+│   │   └── billing/CONTEXT.md
+│   └── 积分活动/
+│       └── adr/                      ← 该大需求内的决策
+└── src/
+    ├── ordering/
+    └── billing/
 ```
 
-**按需创建文件**：只在真有东西可写时才建。没有 `CONTEXT.md` 就在第一个术语确定时创建；没有 `docs/adr/` 就在第一条 ADR 需要时创建。
+路径里的目录名与文件名用中文业务描述（`用户登录模块`、`短信验证码登录.md`），技术词保留原文；只有 `contexts/` 下的目录名沿用代码里的目录名，因为那张地图的职责就是指出上下文在哪。
 
-## 三个文件各放什么
+**按需创建文件**：只在真有东西可写时才建。没有 `CONTEXT.md` 就在第一个术语确定时创建 `.docs/CONTEXT.md`；没有 `.docs/adr/` 或 `.docs/<大需求>/adr/` 就在第一条 ADR 需要时创建。
+
+## 各放什么
 
 | 文件 | 放什么 | 判据 |
 |---|---|---|
-| `CONTEXT.md` | **术语**（`## 术语`）+ **领域不变量**（`## 不变量`） | 是"一个词"或"永远成立的领域规则"吗？ |
-| `docs/adr/NNNN-*.md` | 难逆、不写就费解、真做过取舍的**决策** | 是"我们为什么这么选"吗？ |
-| `docs/specs/<slug>.md`（由 `to-spec` 写） | **意图**、备选方案与取舍、决策、验收清单、范围外 | 是"这次要做什么、为什么"吗？ |
-| `docs/plans/<slug>.md`（由 `to-plan` 写） | **任务**、状态、每任务的验证项、裁决记录 | 是"按什么顺序做、做到哪了"吗？ |
+| `.docs/CONTEXT.md` | **术语**（`## 术语`）+ **领域不变量**（`## 不变量`） | 是"一个词"或"永远成立的领域规则"吗？ |
+| `.docs/adr/NNNN-*.md` | 跨大需求、难逆、不写就费解、真做过取舍的**决策** | 影响不止一个大需求吗？ |
+| `.docs/<大需求>/adr/NNNN-*.md` | 只在某个大需求内成立的**决策** | 是"我们为什么这么选"吗？ |
+| `.docs/<大需求>/specs/<slug>.md`（由 `to-spec` 写） | **意图**、备选方案与取舍、决策、验收清单、范围外 | 是"这次要做什么、为什么"吗？ |
+| `.docs/<大需求>/plans/<slug>.md`（由 `to-plan` 写） | **任务**、状态、每任务的验证项、裁决记录 | 是"按什么顺序做、做到哪了"吗？ |
 
 `CONTEXT.md` 只收上表第一行那两类，其余一概不进。
 
@@ -76,9 +86,9 @@ description: 构建并打磨项目的领域模型。用于讨论代码库术语�
 
 ### 就地更新 CONTEXT.md
 
-术语或不变量一确定，就当场写进 `CONTEXT.md`。不要攒着批量写：确定一条记一条。格式见 [CONTEXT-FORMAT.md](./CONTEXT-FORMAT.md)。
+术语或不变量一确定，就当场写进 `.docs/CONTEXT.md`。不要攒着批量写：确定一条记一条。格式见 [CONTEXT-FORMAT.md](./CONTEXT-FORMAT.md)。
 
-`CONTEXT.md` 里只有**术语**和**不变量**，此外什么都没有：不含实现细节，不是规格说明，不是草稿纸，也不是实现决策的仓库。意图去 `docs/specs/`，执行计划去 `docs/plans/`，决策去 ADR。
+`CONTEXT.md` 里只有**术语**和**不变量**，此外什么都没有：不含实现细节，不是规格说明，不是草稿纸，也不是实现决策的仓库。意图去 `.docs/<大需求>/specs/`，执行计划去 `.docs/<大需求>/plans/`，决策去 ADR（`.docs/adr/` 或 `.docs/<大需求>/adr/`）。
 
 ### 克制地提议 ADR
 

@@ -1,8 +1,13 @@
 # ADR 格式
 
-ADR 放在 `docs/adr/`，顺序编号：`0001-slug.md`、`0002-slug.md`，依此类推。
+ADR 放在 `.docs/` 下，分两层，各按顺序编号：`0001-<slug>.md`、`0002-<slug>.md`，依此类推。`<slug>` 是这条决策的中文短名，规则与 spec 的文件名相同：只用中文、字母、数字和连字符 `-`。
 
-按需创建 `docs/adr/` 目录：只在第一条 ADR 需要时才建。
+- `.docs/adr/` —— 跨大需求的决策
+- `.docs/<大需求>/adr/` —— 只在某个大需求里成立的决策
+
+决定放哪一层：影响不止一个大需求，就进 `.docs/adr/`；影响面拿不准，也进顶层——顶层更容易被后来者找到。
+
+按需创建目录：只在第一条 ADR 需要时才建。
 
 ## 模板
 
@@ -18,13 +23,13 @@ ADR 放在 `docs/adr/`，顺序编号：`0001-slug.md`、`0002-slug.md`，依此
 
 只在确实增值时才加。多数 ADR 都不需要。
 
-- **Status 前置元数据**（`proposed | accepted | deprecated | superseded by ADR-NNNN`）：决策会被重新审视时有用
+- **Status 前置元数据**（`proposed | accepted | deprecated | superseded by <路径>`）：决策会被重新审视时有用。两层编号各自独立，所以 `superseded by` 要写成带层的路径，如 `.docs/adr/0007-改用异步事件.md`，光写 `ADR-0007` 定位不到是哪一层
 - **Considered Options（考虑过的选项）**：只有被否掉的方案值得记住时才加
 - **Consequences（后果）**：只有非显而易见的下游影响需要点明时才加
 
 ## 编号
 
-扫描 `docs/adr/` 里已有的最大编号，加一。
+扫描目标目录里已有的最大编号，加一。两层各自独立编号：`0007` 可能同时出现在 `.docs/adr/` 和某个 `.docs/<大需求>/adr/` 里。
 
 ## 什么时候提议 ADR
 

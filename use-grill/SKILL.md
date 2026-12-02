@@ -29,7 +29,7 @@ description: 任何要动手改代码的工作开始前使用：先定档（试�
 
 它是链上的前置依赖：不先加载就开工，后面每一轮都会退回模型的默认语气。
 
-仓库根如果有 `CONSTRAINTS.md`，也读了它——那是这个仓库「绿」的定义，本链每个「声称通过」的点都以它为准（见 `constraints`）。没有就先记下，**不要在定档阶段新建**；等第一次需要跑验证时，由 `constraints` 走首次创建流程。
+`.docs/CONSTRAINTS.md` 存在就读它——那是这个仓库「绿」的定义，本链每个「声称通过」的点都以它为准（见 `constraints`）。没有就先记下，**不要在定档阶段新建**；等第一次需要跑验证时，由 `constraints` 走首次创建流程。
 
 <HARD-GATE>
 在你把意图说出来、并拿到用户明确同意之前：不写任何代码，不新建文件，不调用任何实现类技能。
@@ -66,15 +66,16 @@ description: 任何要动手改代码的工作开始前使用：先定档（试�
 
 ## 写代码前的加载
 
-三个配套技能影响的东西不同，加载时机也不同；都只加载一次。
+四个配套技能影响的东西不同，加载时机也不同；都只加载一次。
 
 | 技能 | 什么时候加载 | 判据 |
 |---|---|---|
 | `codebase-design` | 定档后、写短设计（局部）或设计文档（架构）之前，**先于** `spring-boot-conventions` | 这次改动动**结构**：新子系统、新包、拆分或合并类、定新接口、接缝搬家，或要回答「这东西该不该存在 / 接口该多深」。它给词，下一条给落点 |
 | `spring-boot-conventions` | 同上，紧跟其后 | 仓库有 Spring Boot（`@SpringBootApplication`、`spring-boot-starter-*`），且这次改动碰后端代码：Controller / Endpoint / Service / Use Case / Repository / Mapper / Entity / DTO / VO / Client，或要拆的大方法、大类 |
 | `ponytail` | 进入实现之前（局部第 5 步、架构 `implement` 之前） | 这次要留下代码。试验档不加载：它的产出是一次性答案 |
+| `constraints` | 第一次要跑验证、或要声称「通过」之前（局部第 6 步、架构 `implement` 之前） | 这次要留下代码或要跑验证。试验档不加载：没有要守的交付物 |
 
-要不要两个一起加载，看这次动的是什么：
+`codebase-design` 与 `spring-boot-conventions` 要不要一起加载，看这次动的是什么：
 
 | 这次改什么 | `codebase-design` | `spring-boot-conventions` |
 |---|---|---|
@@ -87,7 +88,7 @@ description: 任何要动手改代码的工作开始前使用：先定档（试�
 
 拿不准后端判定时，先读 `pom.xml` / `build.gradle` 和包布局；判定的结论，局部档写进短设计，架构档写进计划文件。
 
-`ponytail` 只有一套判断顺序，没有档位可切；加载这些技能只是读判断依据，不算动手。
+`ponytail` 只有一套判断顺序，没有档位可切；加载这些技能只是读判断依据，不算动手——`constraints` 也是，读它不等于改质量门。
 
 `ponytail` 管的是**构建什么、写多少、验证写不写**，不压缩：局部档短设计或架构档计划确定的范围、`tdd` 的红→绿节奏、`constraints` / 任务验证项，以及收尾报告。它只压缩实现本身。
 
@@ -109,19 +110,19 @@ description: 任何要动手改代码的工作开始前使用：先定档（试�
 3. 拿到回答后，按「写代码前的加载」加载对应技能（动结构就先载 `codebase-design`，碰后端再载 `spring-boot-conventions`）；然后在**对话里**给一段短设计：怎么做、碰哪儿、怎么验证
 4. **停下来，等明确的「同意」**——把设计说出来和动手做，不能是同一句话
 5. 进入实现前按「写代码前的加载」加载 `ponytail`，然后直接实现（`tdd` 照用）。分工：`ponytail` 决定验证写不写、写多大（平凡免测、非平凡至少一个可运行检查），`tdd` 决定需要验证时的红→绿节奏（见 `tdd` 的「与 `ponytail` 的分工」）；免测不等于跳过验证，交付前仍过 `verification`。不写文档，不写计划
-6. 交付前过 `verification`
+6. 交付前按「写代码前的加载」加载 `constraints`，过五个放松动作，再按 `verification` 拿证据。
 
 ### 架构
-1. 只读现有的 `CONTEXT.md`、ADR 和代码，先查重（见「定档之后：先查重，再设计」）；按「写代码前的加载」加载 `codebase-design` 取词汇（模块、深度、接缝、删除检验），用它分析现状与目标形态，但不修改任何文件
+1. 只读现有的 `.docs/CONTEXT.md`（多上下文仓库按 `.docs/CONTEXT-MAP.md` 找）、ADR 和代码，先查重（见「定档之后：先查重，再设计」）；按「写代码前的加载」加载 `codebase-design` 取词汇（模块、深度、接缝、删除检验），用它分析现状与目标形态，但不修改任何文件
 2. `grilling`——问到没有可问的问题
-3. 碰后端就先按「写代码前的加载」加载 `spring-boot-conventions`；然后在对话里总结谈定的意图、边界和准备产出的文档
+3. 碰后端就先按「写代码前的加载」加载 `spring-boot-conventions`；然后在对话里总结谈定的意图、边界、准备产出的文档，以及它们归到 `.docs/` 下哪个大需求
 4. **关卡 1：停下来等用户明确批准开工**
-5. 批准后再用 `domain-modeling` 落盘——术语与不变量进 `CONTEXT.md`，决策进 ADR
+5. 批准后再用 `domain-modeling` 落盘——术语与不变量进 `CONTEXT.md`（单上下文是 `.docs/CONTEXT.md`，多上下文按 `.docs/CONTEXT-MAP.md` 定位到 `.docs/contexts/<ctx>/`），决策进 ADR
 6. `to-spec`——出**设计文档**
 7. **关卡 2：用户评审设计文档**
 8. `to-plan`——出**实施计划**
 9. **关卡 3：用户对计划签字**
-10. 先按「写代码前的加载」加载 `ponytail`，再用 `implement`——逐任务执行；此后编排权交给计划文件
+10. 先按「写代码前的加载」加载 `ponytail` 与 `constraints`，再用 `implement`——逐任务执行；此后编排权交给计划文件
 11. `verification`——先拿证据；再 `code-review`——三个维度的评审
 
 ## 档位只能升，不能降

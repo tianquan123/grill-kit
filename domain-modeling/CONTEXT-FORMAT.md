@@ -42,24 +42,24 @@ _避免_：Client、Buyer、Account
 - **只收永远成立、与实现无关的领域规则。** 写出来应当是**这个领域的定义性事实**，而不是"这次功能怎么做"。测试："把整个实现换掉之后，这句话还成立吗？"不成立就不属于这里。
 - **每条一句话，可判定。** 一眼能看出违反没违反（"金额永远为正"是，而"金额要合理"不是）。
 - **说规则本身，不解释原因。** 原因若值得记，那是 ADR 的事。
-- **技术约束不进这里。** 性能指标（"响应 <200ms"）、合规限制（"不能用 AWS"）、选型锁定 —— 这些是决策，去 `docs/adr/`。判据：业务规则不变、只换技术栈时，这条规则会消失吗？会，就去 ADR。
-- **需求不进这里。** "这次要支持部分取消"是需求，去 `docs/specs/<slug>.md`。
+- **技术约束不进这里。** 性能指标（"响应 <200ms"）、合规限制（"不能用 AWS"）、选型锁定 —— 这些是决策，去 `.docs/adr/` 或 `.docs/<大需求>/adr/`。判据：业务规则不变、只换技术栈时，这条规则会消失吗？会，就去 ADR。
+- **需求不进这里。** "这次要支持部分取消"是需求，去 `.docs/<大需求>/specs/<slug>.md`。
 - 没有不变量时，整段省略。
 
 ## 单上下文 vs 多上下文仓库
 
-**单上下文（多数仓库）：** 仓库根目录一个 `CONTEXT.md`。
+**单上下文（多数仓库）：** `.docs/CONTEXT.md` 一份。
 
-**多上下文：** 根目录的 `CONTEXT-MAP.md` 列出各个上下文、它们在哪里、以及彼此的关系：
+**多上下文：** `.docs/CONTEXT-MAP.md` 列出各个上下文、它们在哪里、以及彼此的关系：
 
 ```md
 # Context Map（上下文地图）
 
 ## 上下文
 
-- [Ordering](./src/ordering/CONTEXT.md)：接收并跟踪客户订单
-- [Billing](./src/billing/CONTEXT.md)：生成发票并处理付款
-- [Fulfillment](./src/fulfillment/CONTEXT.md)：管理仓库拣货与发货
+- [Ordering](./contexts/ordering/CONTEXT.md)：接收并跟踪客户订单
+- [Billing](./contexts/billing/CONTEXT.md)：生成发票并处理付款
+- [Fulfillment](./contexts/fulfillment/CONTEXT.md)：管理仓库拣货与发货
 
 ## 关系
 
@@ -70,8 +70,10 @@ _避免_：Client、Buyer、Account
 
 该技能自行推断适用哪种结构：
 
-- 若存在 `CONTEXT-MAP.md`，读它找出各个上下文
-- 若只有根 `CONTEXT.md`，即单上下文
-- 若两者都没有，在第一个术语确定时按需创建根 `CONTEXT.md`
+- 若存在 `.docs/CONTEXT-MAP.md`，读它找出各个上下文
+- 若只有 `.docs/CONTEXT.md`，即单上下文
+- 若两者都没有，在第一个术语确定时按需创建 `.docs/CONTEXT.md`
+
+只认 `.docs/`：仓库根的旧 `CONTEXT.md` / `CONTEXT-MAP.md` 不参与判断，也不用它。
 
 存在多个上下文时，推断当前话题属于哪一个。判断不出就问。

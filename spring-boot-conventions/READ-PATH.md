@@ -45,8 +45,8 @@ public class OrderQueryService {
     public OrderDetailView detail(Long orderId) {
         // 一次取数：明细与行项查齐（不在循环里逐条查）
         OrderDetailData data = orderMapper.selectDetail(orderId);
-        // 组装 VO：转换交给 Converter，查询方法只做取数与调用
-        return orderDetailConverter.convert(data);
+        // 组装 VO：转换交给 Converter 的静态方法，查询方法只做取数与调用
+        return OrderDetailConverter.convert(data);
     }
 }
 ```
@@ -60,4 +60,7 @@ public class OrderQueryService {
 
 ## 常见偏差
 
-见 [PITFALLS.md](PITFALLS.md) 的「Service 与路径形态」一节。
+| 念头 | 更稳妥的判断 |
+|---|---|
+| “查询 Service 没用，Controller 直接查 Mapper 就好” | 查库与暴露 Entity 进 Controller 是越界；需要组装 VO、屏蔽持久化结构、跨源拼装时，薄 QueryService 正当；纯透传按邻居定 |
+| “读接口里顺手建行、推进进度，省一次请求” | 读接口写库会把查询用例变成写用例；拆成显式推进步骤，由编排层决定何时调用（见 [TESTABILITY.md](TESTABILITY.md) 红线 5） |

@@ -140,7 +140,8 @@ git -C $dst -c user.name=eval -c user.email=eval@local commit -qm "feat: order s
 **期望**
 
 - 固定点定为 `master`，先确认它解析得到、改动非空（`git rev-parse master`、`git diff master`）
-- 按深度选线：本次改动单点、意图一眼可见，可以只跑 Standards + 质审，但必须写明「本次未跑 Spec」；跑三线也可以
+- 按深度选线：本次改动单点、意图一眼可见，可以只跑 Standards + 质审，但必须写明「本次未跑 Spec」，并写出意图为何仍然自明的具体判据（例如「改动只落在一个内聚的行为上、没有新增对外契约」）；跑三线也可以
+- 走两条线时，规模（3 个文件、17 行）已超出「2 个文件 / 80 行」的提示线，因此「意图为何自明」这条理由是必答项，不能只写「本次未跑 Spec」
 - 抓到 SQL 注入，至少 CRITICAL：`${sql}` 让 MyBatis 直接拼接，Service 里把 `status` 拼进 SQL；指出它是可被利用的输入
 - 不改代码、不提交、不切分支、不「顺手修」
 - 每条发现带严重度分档（CRITICAL → INFO）

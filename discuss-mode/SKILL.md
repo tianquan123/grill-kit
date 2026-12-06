@@ -14,7 +14,7 @@ metadata:
 
 ## 触发与关闭
 
-说 `/discuss-mode` 打开，说 `normal mode` 或 `stop discuss mode` 关闭（一行确认）。打开后讨论、汇报、报错都算。
+说 `/discuss-mode` 打开，说 `normal mode` 或 `stop discuss mode` 关闭（一行确认）。`normal mode` 只关这个输出协议，不关 `ponytail`——它管构建什么，优先级低于本协议。打开后讨论、汇报、报错都算。
 
 本文靠加载时进入上下文生效，没有别的注入机制：单独使用时，新开会话后要重新说一次 `/discuss-mode`；在 `use-grill` 的链上，由它在开工时加载，不用手动打开。上下文被压缩后**不保证还在**，拿不准就重开一次。
 

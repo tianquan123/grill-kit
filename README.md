@@ -13,7 +13,7 @@ use-grill ──► grilling ──► to-spec ──► to-plan ──► imple
 
 局部档与试验档不跑完整主链，链长见 [use-grill](use-grill/SKILL.md) 的「编排」表。
 
-`discuss-mode` 与 `constraints` 不在这条链上，它们是贯穿全线的**横切两层**：前者是**输出协议**，链上每轮按它说，`use-grill` 开工时必须先加载它；后者是**质量底线**，即这个仓库「绿」的定义，链上每个「声称通过」的点都以它为准，`use-grill` 开工时会先读它（存在的话）。
+`discuss-mode` 与 `constraints` 不在这条链上，它们是贯穿全线的**横切两层**：前者是**输出协议**，链上每轮按它说，`use-grill` 开工时必须先加载它；后者是**质量底线**，即这个仓库「绿」的定义，链上每个「声称通过」的点都以它为准，`use-grill` 会在第一次要跑验证之前加载它（存在的话先读，不存在则按 `constraints` 的首次创建流程补上）。
 
 贯穿全套技能的一条底线：**随任务简单而缩水的是产出物，永远不是批准。**
 
@@ -35,15 +35,15 @@ use-grill ──► grilling ──► to-spec ──► to-plan ──► imple
 ```bash
 git clone https://github.com/tianquan123/grill-kit.git
 
-# 最小入口：use-grill 强制加载 discuss-mode，grilling 是它的下一步；写代码的局部档还需要 ponytail
-cp -r grill-kit/use-grill grill-kit/discuss-mode grill-kit/grilling grill-kit/ponytail ~/.claude/skills/   # Claude Code
-cp -r grill-kit/use-grill grill-kit/discuss-mode grill-kit/grilling grill-kit/ponytail "$DSH_HOME/skills/" # DSH
+# 最小入口：够跑试验档与讨论；局部档还要 constraints 与 verification，因为交付前必须过质量底线并拿到证据
+cp -r grill-kit/{use-grill,discuss-mode,grilling,ponytail,constraints,verification} ~/.claude/skills/   # Claude Code
+cp -r grill-kit/{use-grill,discuss-mode,grilling,ponytail,constraints,verification} "$DSH_HOME/skills/" # DSH
 
 # 完整主链：15 个技能目录一起复制
 cp -r grill-kit/{use-grill,grilling,discuss-mode,to-spec,to-plan,implement,ponytail,verification,code-review,constraints,tdd,debugging,domain-modeling,codebase-design,spring-boot-conventions} ~/.claude/skills/
 ```
 
-无构建依赖：技能是纯 Markdown 加 YAML front matter，不需要构建，也不需要运行时。技能之间有依赖——`use-grill` 会强制加载 `discuss-mode`，架构档还会依次加载 `domain-modeling`、`to-spec`、`to-plan`、`implement`；写代码前，`use-grill` 会加载配套技能 `ponytail`，后端任务还会加载 `spring-boot-conventions`，`implement` 依赖这些预载。
+无构建依赖：技能是纯 Markdown 加 YAML front matter，不需要构建，也不需要运行时。技能之间有依赖——`use-grill` 会强制加载 `discuss-mode`，架构档还会依次加载 `domain-modeling`、`to-spec`、`to-plan`、`implement`，收尾再走 `verification` 与 `code-review`；写代码前，`use-grill` 会加载配套技能 `ponytail`，后端任务还会加载 `spring-boot-conventions`，第一次跑验证前加载 `constraints`，`implement` 依赖这些预载。
 
 ## 使用
 
@@ -89,11 +89,11 @@ cp -r grill-kit/{use-grill,grilling,discuss-mode,to-spec,to-plan,implement,ponyt
 | [codebase-design](codebase-design/SKILL.md) | 重构与深模块（接口小、内部实现多）的共享词汇：模块、接口、深度、接缝、适配器、删除检验；小接口藏大行为 | 重构代码或项目、拆分或合并模块、重新设计接口时 |
 | [spring-boot-conventions](spring-boot-conventions/SKILL.md) | Spring Boot 后端的职责归属、分层与拆分：先读邻居，再判断 Controller / Service / 持久层 / Client 的放置位置；编排类名按 CommandService / QueryService / Validator / Guard 固定；写路径分步编排、读路径 QueryService 取数组装、写接口日志留痕、注释与一行一件事、对象转换收进 Converter、单测预算可核对 | 新增或修改 Spring Boot 后端代码时；`use-grill` 在写设计前按项目情况加载 |
 | [ponytail](ponytail/SKILL.md) | 极简实现：按「需不需要做 → 已有 → 标准库 → 平台原生 → 已装依赖 → 一行」的顺序逐级判断，只写能跑通的最少代码 | 要写代码时；`use-grill` 在进入实现前加载（试验档除外） |
-| [discuss-mode](discuss-mode/SKILL.md) | 讨论与汇报的输出协议：结论先行、事实/推断分清、方案给取舍、风险直说、只留有用的信息 | 想砍掉填充、客套和跑题时；说 `/discuss-mode` 开启（模式开关）；链上由 `use-grill` 强制加载 |
+| [discuss-mode](discuss-mode/SKILL.md) | 讨论与汇报的输出协议：结论先行、事实/推断分清、方案给取舍、风险直说、只留有用的信息 | 想砍掉填充与客套时；说 `/discuss-mode` 开启（模式开关）；链上由 `use-grill` 强制加载 |
 
 `tdd` / `debugging` / `domain-modeling` / `codebase-design` 是配套技能，在对应环节被主链调用，也可以单独使用；`spring-boot-conventions` 同理，由 `use-grill` 在写设计前按项目情况加载；它与 `codebase-design` 共用一套词汇——后者给术语与原则，前者给 Spring 落点与判据，并在文中指回后者。两者要不要同时加载，看这次动的是不是**结构**（矩阵见 `use-grill` 的「写代码前的加载」）。`ponytail` 也是配套技能，由 `use-grill` 在进入实现前加载（试验档除外）。
 
-`spring-boot-conventions` 按主题拆开了：`SKILL.md` 只留决策优先级、规则强度、判断顺序与引用路由，判据分在 11 份参考文档里（5 份判断方法 + 6 份规范条文）。加载技能不会一次吃进全文，用到哪一份读哪一份。
+`spring-boot-conventions` 按主题拆开了：`SKILL.md` 只留决策优先级、规则强度与判断顺序，判据分在 9 份参考文档里——判断方法 3 份（先读项目与职责归属、写路径、读路径），规范条文 5 份（默认原则、命名、可读性、转换、日志），硬规则 1 份（可测性的十条红线）。加载技能不会一次吃进全文，判断顺序走到哪一步、命中哪个触发条件，才读那一步点名的一份。
 
 ## 范围外（刻意不做）
 
@@ -119,7 +119,7 @@ skill-name/
 ├── SKILL.md            # 技能正文；front matter 里的 name / description 决定何时被触发
 ├── agents/
 │   └── openai.yaml     # 界面信息（display_name / short_description；可选 default_prompt）
-└── ...                 # 按需拆分的参考文档，如 tdd/tests.md、codebase-design/DEEPENING.md；拆得最彻底的是 spring-boot-conventions/，11 份都在这一层
+└── ...                 # 按需拆分的参考文档，如 tdd/tests.md、codebase-design/DESIGN-IT-TWICE.md；拆得最彻底的是 spring-boot-conventions/，9 份都在这一层
 ```
 
 ## 维护者

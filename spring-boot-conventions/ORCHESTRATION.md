@@ -8,7 +8,7 @@
 - **每步一句注释**：写出这一步做什么，必要时写为什么放在这一步；不把方法名翻译成中文。编排之外的注释位置（连续数据操作、非显然决策、看起来能删的写法）见 [READABILITY.md](READABILITY.md)。
 - **三类委托目标**：
     - 其它 CommandService / QueryService：承载业务规则、状态流转、跨能力协作的步骤；
-    - Validator / Guard / Policy / Converter：校验、守门、规则判断、数据转换；Validator / Policy / Converter 不碰数据库、不持有状态，Guard 可以依赖缓存 / 锁（后缀见 [NAMING.md](NAMING.md)，转换器形态见 [CONVERSION.md](CONVERSION.md)）；
+    - Validator / Guard / Policy：校验、守门、规则判断；Converter：静态转换（`XxxConverter.convert(...)`，不注入）。这几类都不碰数据库、不持有状态，Guard 可以依赖缓存 / 锁（后缀见 [NAMING.md](NAMING.md)，转换器形态见 [CONVERSION.md](CONVERSION.md)）；
     - Client / Gateway：远程调用、外部依赖。
 - **数据处理**：对象转换（Command → Entity、Entity → VO、字段改名、单位换算、枚举 ↔ 文案）交给 `XxxConverter`，业务方法里只出现一行 `convert`（见 [CONVERSION.md](CONVERSION.md)）。不跨对象的简单表达式（拼 key、算百分比）就地内联。入参是另一次调用的返回值时，先落具名局部变量再传，不写成调用套调用（见 [READABILITY.md](READABILITY.md)）。
 - **步骤粒度**：一步对应一个有明确意图的独立小任务。既不把一个步骤拆成一行转发的空壳方法，也不在一步里堆多条互不相关的操作。
@@ -55,12 +55,12 @@ public PayResult pay(OrderPayCommand cmd) {
     orderValidator.validatePayable(order, cmd.amount());
     // 3.幂等判重，防止重复支付 —— 委托 Guard
     paymentIdempotentGuard.check(order.id(), cmd.txId());
-    // 4.转换渠道请求 —— 委托 Converter
-    ChannelPayRequest req = channelPayConverter.convert(order, cmd);
+    // 4.转换渠道请求 —— Converter，静态调用
+    ChannelPayRequest req = ChannelPayConverter.convert(order, cmd);
     // 5.远程调用支付渠道 —— 委托 Client
     ChannelPayResponse resp = payChannelClient.prePay(req);
     // 6.转换并落库支付流水 —— 先转换，再把局部变量交给 Mapper
-    PaymentRecord record = paymentConverter.convert(resp, order.id());
+    PaymentRecord record = PaymentConverter.convert(resp, order.id());
     paymentMapper.insert(record);
     return PayResult.ok(resp.paymentNo());
 }
@@ -75,4 +75,7 @@ public PayResult pay(OrderPayCommand cmd) {
 
 ## 常见偏差
 
-见 [PITFALLS.md](PITFALLS.md) 的「Service 与路径形态」一节。
+| 念头 | 更稳妥的判断 |
+|---|---|
+| “Service 只做转发就没价值” | 有真实编排价值的转发不是无意义转发：顺序、事务、分支、失败处理、清晰意图都算；无意义转发指没有任何决策与值的转发（价值清单见 [RESPONSIBILITY.md](RESPONSIBILITY.md)） |
+| “每步都要拆成一个 private 方法” | 步骤委托给角色明确的协作者，入口方法内联注释分步；只有单步复杂到影响阅读才抽 helper |

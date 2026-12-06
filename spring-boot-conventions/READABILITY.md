@@ -1,6 +1,6 @@
 # 可读性：注释与语句形状
 
-代码首先是写给下一个改它的人看的。判断标准只有一条：**读者不展开被调方，能不能看懂这段在干什么、为什么这么做。** 本文件管两件事：哪里必须留注释、一个语句里能塞多少东西。注释语言、Javadoc 格式、命名风格跟着项目邻居走（见 [PROJECT-FIRST.md](PROJECT-FIRST.md)）。
+代码首先是写给下一个改它的人看的。判断标准只有一条：**读者不展开被调方，能不能看懂这段在干什么、为什么这么做。** 本文件管两件事：哪里必须留注释、一个语句里能塞多少东西。注释语言、Javadoc 格式、命名风格跟着项目邻居走（见 [RESPONSIBILITY.md](RESPONSIBILITY.md) 的「先读项目：四个问题」）。
 
 编排入口的编号注释见 [ORCHESTRATION.md](ORCHESTRATION.md)；本文件补的是「编排之外，哪些地方同样要写」以及怎么写。
 
@@ -60,7 +60,7 @@ boolean duplicated = record != null && record.txId().equals(cmd.txId());
 
 | 情况 | 反例 | 改法 |
 |---|---|---|
-| 入参是另一次调用的返回值 | `client.prePay(converter.convert(mapper.selectById(id), cmd))` | 先取数、再转换、再调用，每步一个具名局部变量 |
+| 入参是另一次调用的返回值 | `client.prePay(ChannelPayConverter.convert(mapper.selectById(id), cmd))` | 先取数、再转换、再调用，每步一个具名局部变量 |
 | 一行里两次调用 | `if (mapper.updateStatus(id, PAID) > 0) publisher.publish(e)` | 更新、判断、发布各占一句 |
 | 入参是三元或长链 | `send(user.getProfile().getPhone(), flag ? A : B)` | 取值、判定各自一句 |
 
@@ -75,7 +75,7 @@ boolean duplicated = record != null && record.txId().equals(cmd.txId());
 
 ### 参数与链式调用
 
-- 参数超过三四个、或超过项目行宽：每个参数一行；有 formatter 就交给 formatter。
+- 参数超过 4 个、或超过项目行宽：每个参数一行；有 formatter 就交给 formatter。
 - Builder / Stream：项目里怎么写就怎么写；一次流式处理能读完就别拆，中间夹了业务判断就抽成一个具名步骤。
 
 ### 与工具的关系
@@ -90,13 +90,13 @@ boolean duplicated = record != null && record.txId().equals(cmd.txId());
 
 ```java
 // 反例：一行里取数、转换、外呼；异常栈指向整行，读的人要从里往外拆
-ChannelPayResponse resp = payChannelClient.prePay(channelPayConverter.convert(orderMapper.selectById(cmd.orderId()), cmd));
+ChannelPayResponse resp = payChannelClient.prePay(ChannelPayConverter.convert(orderMapper.selectById(cmd.orderId()), cmd));
 
 // 正例：每步一个具名结果，注释写业务含义
 // 取订单：支付金额与状态以库里的为准
 Order order = orderMapper.selectById(cmd.orderId());
 // 转换渠道请求：渠道字段名与库字段不同，映射只在这里出现一次
-ChannelPayRequest req = channelPayConverter.convert(order, cmd);
+ChannelPayRequest req = ChannelPayConverter.convert(order, cmd);
 // 远程预支付：失败由 Client 翻译成业务异常，入口不吞
 ChannelPayResponse resp = payChannelClient.prePay(req);
 ```
@@ -119,3 +119,6 @@ ChannelPayResponse resp = payChannelClient.prePay(req);
 | 「拆成局部变量会多几行」 | 行数不是目标；`ponytail` 压的是实现规模与依赖，不是可读性 |
 | 「formatter 会折行，不用管」 | 折行归工具，一件事要不要拆成两句不归工具管 |
 | 「先这么写，以后再补注释」 | 写完这个方法时是唯一还知道为什么的时刻；补注释比补测试更难，因为没有新信息可依 |
+| 「注释写细点，防止以后忘」 | 注释写「为什么」和约束，不写「做什么」；过期注释会被当成事实，改行为时同一处改掉 |
+| 「每个 if 都抽一个方法」 | 分支里各有一段实现才拆；一行转发不拆（见 [ORCHESTRATION.md](ORCHESTRATION.md)） |
+| 「一个方法把取数、规则、写库、组装都做了，省得拆」 | 编排入口里取数 → 调用 → 组装是常态，不算；判定看两点：方法里是不是塞了两个互不相关的业务动作，规则、取数、组装能不能各自被单独测（见 [TESTABILITY.md](TESTABILITY.md)） |

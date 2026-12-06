@@ -17,7 +17,7 @@
 只数**这个方法直接调用的协作者**，参数和返回值不算：
 
 - 算：Mapper / Repository、Client / Gateway、消息发送器、缓存、注入的事件发布器。
-- 不算：Command / Query / VO / DO 等数据对象、纯函数、纯转换器（`orderConverter.convert(...)`）。
+- 不算：Command / Query / VO / DO 等数据对象、纯函数、纯转换器（`OrderConverter.convert(...)`）。
 - 同一个协作者在一个方法里出现多次，也只算一个。
 - 规则优先用真对象：policy 直接 `new`，不 mock；`Clock` 用 `Clock.fixed(...)` 注入，不算 mock。
 
@@ -60,7 +60,7 @@
 
 ## 组装与取数分离
 
-VO 组装、字段映射、百分比换算抽成 `XxxConverter`（接口 + default 方法）：输入是已取好的数据，输出是 VO。转换器可以零 mock 单测；取数失败也不会污染转换逻辑。转换方法里出现第二次 Mapper 调用，说明它其实是一个查询用例，而不是转换器（形态见 [CONVERSION.md](CONVERSION.md)）。
+VO 组装、字段映射、百分比换算抽成 `XxxConverter`（接口 + static 方法）：输入是已取好的数据，输出是 VO。转换器没有实例与依赖，可以零 mock 单测，也不用注入；取数失败也不会污染转换逻辑。转换方法里出现第二次 Mapper 调用，说明它其实是一个查询用例，而不是转换器（形态见 [CONVERSION.md](CONVERSION.md)）。
 
 ## 改法示意
 
@@ -79,7 +79,7 @@ public VO detail(Long id) {
     Machine m = machineQueryService.requireCoinMachine(id); // 取数 + 明确异常，归 QueryService
     long award = awardPolicy.price(m.gamePrice());       // 纯规则，可参数化测试
     Slam s = dailyRecord.getOrCreate(m, playerId);       // 唯一写点，单独测
-    return detailConverter.convert(s, award);            // 纯转换，零 mock
+    return DetailConverter.convert(s, award);            // 纯转换，零 mock
 }
 ```
 
@@ -108,4 +108,9 @@ public VO detail(Long id) {
 
 ## 常见偏差
 
-见 [PITFALLS.md](PITFALLS.md) 的「可测性」一节。
+| 念头 | 更稳妥的判断 |
+|---|---|
+| “用 `new Date()` 就行，测试自己控制不了时间” | 时间不可注入，跨天、跨年、窗口边界就永远测不到；从参数或 `Clock` 取（红线 1） |
+| “发个事件而已，`SpringUtils.publishEvent` 最快” | 静态发布无法 mock、无法断言副作用；注入 `ApplicationEventPublisher` 同样一行（红线 2） |
+| “配置 JSON 在 Service 里解析，省一个类” | 解析散落会让每个方法都要逐字段判空兜底；入口解析成强类型，业务只认对象（红线 8） |
+| “测试写不动就先上集成测试兜底” | 集成测试兜的是 SQL 与事务语义；规则和编排写不动，先按本文件拆设计 |

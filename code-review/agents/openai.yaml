@@ -1,3 +1,3 @@
 interface:
   display_name: "代码评审"
-  short_description: "按固定点做规范与意图两轴评审"
+  short_description: "按固定点做规范 / 意图 / 质审三条线评审"

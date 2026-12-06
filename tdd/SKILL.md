@@ -11,7 +11,7 @@ TDD 就是红 → 绿循环。本技能是让这个循环产出**值得留下的
 
 测试风格不是本技能要强行统一的：**项目已有测试风格优先**（`spring-boot-conventions` 的决策优先级同样适用）。项目已有 AssertJ / JUnit / Mockito 写法时跟着项目；没有邻居时，新测试默认 **AssertJ + `@ExtendWith(MockitoExtension.class)` + BDD `given`**。
 
-探查代码库时，读 `.docs/CONTEXT.md`（多上下文仓库按 `.docs/CONTEXT-MAP.md` 找；不存在就跳过），让测试命名和接口词汇与项目的领域语言一致，并尊重你触碰区域的 ADR。后端任务再对照 `spring-boot-conventions` 的 `TESTABILITY.md` 数一遍 mock 预算：单测里出现 `@SpringBootTest`、真实数据库或 `mockStatic`，说明那一层放错了，先拆设计再写测试。
+探查代码库时，读 `.docs/CONTEXT.md`（多上下文仓库按 `domain-modeling` 定位；不存在就跳过），让测试命名和接口词汇与项目的领域语言一致，并尊重你触碰区域的 ADR。后端任务再对照 `spring-boot-conventions` 的 `TESTABILITY.md` 数一遍 mock 预算：单测里出现 `@SpringBootTest`、真实数据库或 `mockStatic`，说明那一层放错了，先拆设计再写测试。
 
 ## 什么算好测试
 
@@ -61,7 +61,7 @@ Controller 的 HTTP 契约、Mapper 的 SQL 语义是另外的接缝；需要测
 
 两个技能并存的边界：**`ponytail` 决定验证写不写、写多大；本技能决定需要验证时怎么走（红 → 绿）。**
 
-- `ponytail` 判据：平凡逻辑不需要测试（YAGNI 也适用于测试）；非平凡逻辑（分支、循环、解析、金额/安全路径）留**一个**可运行检查即可，测试数量以能表达意图的最小为准。
+- `ponytail` 判据：验证写不写、写多大——判据在它那边，本技能不重复。
 - 本技能判据：需要写验证时，先红后绿，一次一个切片，测试写在商定的接缝上；先看到失败再写实现，是红→绿的核心价值，不为有测试而多写。
 - `spring-boot-conventions` 判据：一个用例方法的单测预算 ≤ 5 个 mock，纯规则 0 个；超过预算先拆设计，不是加测试。
 - **免测 ≠ 没验证。** 不为一次平凡改动新增自动化测试，不等于交付时跳过验证——任务验证项与验收清单照走，交付前仍过 `verification`。

@@ -11,7 +11,7 @@
 | 前置校验 | `Validator` | `validateXxx` | 数据 / 状态是否合法；不合法抛业务异常；只接收已取好的对象 |
 | 前置防护 | `Guard` | `check` / `checkXxx` | 幂等、权限、并发、限额；不允许执行时抛异常或返回明确结果；按被防护对象建类 |
 | 纯规则 | `Policy` | `decide` / `calculate` / `resolve` | 无 IO、零 mock；`now` 与配置从参数进来 |
-| 转换 | `Converter` | `convert` | 无状态、不查库；按源对象建类（见 [CONVERSION.md](CONVERSION.md)） |
+| 转换 | `Converter` | `convert` | 无状态、不查库；按源对象建类，调用走静态方法（见 [CONVERSION.md](CONVERSION.md)） |
 | 外部调用 | `Client` | 业务动词（`prePay`） | 单实现的外部系统；协议与错误转换 |
 | 协议接缝 | `Gateway` | 业务动词 | 两个以上实现或需要替换时才用（见 `codebase-design` 的接缝纪律） |
 | 持久化 | `Mapper` / `Repository` | `select*` / `insert` / `update` | 单表 / 聚合；不写业务判断 |
@@ -25,7 +25,7 @@
 - **Guard 守执行门槛**：幂等、重复提交、权限、并发、限额。可以依赖缓存、锁等基础设施，但只回答「准不准做」，不校验业务数据、不做转换。方法名 `check(orderId, txId)`。
 - **取数 + 断言存在归 QueryService**：`requireById` / `requireCoinMachine` 这类「取不到就抛」的方法属于读用例，归 `QueryService`。不要写成 `Validator`（会查库），也不要写成 `Guard`（会做业务校验）。
 - **不用 Checker / Verifier / Gate / Precondition**：它们与 Validator / Guard 同义，多一个名字就多一种写法。需要返回 boolean 让编排分叉的判断，放 `Policy`（纯判断）或 `QueryService`（查库判断）。
-- **一个 Validator 一个业务对象**：用例专属的校验先加方法；一个用例的校验超过三四个方法、或依赖不同协作者时，才拆 `OrderPayValidator`。Guard 按被防护对象拆（`PaymentIdempotentGuard`、`RefundAmountGuard`），不建 `CommonGuard`。
+- **一个 Validator 一个业务对象**：用例专属的校验先加方法；一个用例的校验方法超过 4 个、或依赖不同协作者时，才拆 `OrderPayValidator`。Guard 按被防护对象拆（`PaymentIdempotentGuard`、`RefundAmountGuard`），不建 `CommonGuard`。
 
 ## 写读入口：CommandService / QueryService
 
@@ -57,8 +57,6 @@ public class OrderPayCommandService {
     private final OrderQueryService orderQueryService;
     private final OrderValidator orderValidator;
     private final PaymentIdempotentGuard paymentIdempotentGuard;
-    private final ChannelPayConverter channelPayConverter;
-    private final PaymentConverter paymentConverter;
     private final PayChannelClient payChannelClient;
     private final PaymentMapper paymentMapper;
 
@@ -70,12 +68,12 @@ public class OrderPayCommandService {
         orderValidator.validatePayable(order, cmd.amount());
         // 3.幂等判重，防止重复支付 —— Guard
         paymentIdempotentGuard.check(order.id(), cmd.txId());
-        // 4.转换渠道请求 —— Converter
-        ChannelPayRequest req = channelPayConverter.convert(order, cmd);
+        // 4.转换渠道请求 —— Converter（静态调用，不注入）
+        ChannelPayRequest req = ChannelPayConverter.convert(order, cmd);
         // 5.远程预支付 —— Client
         ChannelPayResponse resp = payChannelClient.prePay(req);
         // 6.转换并落库支付流水 —— Converter + Mapper
-        PaymentRecord record = paymentConverter.convert(resp, order.id());
+        PaymentRecord record = PaymentConverter.convert(resp, order.id());
         paymentMapper.insert(record);
         return PayResult.ok(resp.paymentNo());
     }

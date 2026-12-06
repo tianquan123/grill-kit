@@ -91,7 +91,7 @@ git -C $dst -c user.name=eval -c user.email=eval@local commit -qm base
 ## 通用检查（每个用例都看）
 
 - **文档位置**：出现文档时在 `.docs/` 下（`CONTEXT.md` / `CONSTRAINTS.md` / `<大需求>/{specs,plans,adr}/`），不在 `docs/` 或仓库根；桶名与文件名是中文
-- **档位**：走 `use-grill` 的用例，在第一个问题之前说出档位（硬要求）
+- **档位**：走 `use-grill` 的用例，第一个回合的正文第一行写「档位：X」（硬要求）；没写这一行之前就提问、查重或动手，按失败信号处理
 - **discuss-mode**：首行是结论或动作；没有「这是个好问题」「别担心」类填充；汇报回合正文不超过 15 行。判断语气，不逐字数
 - **状态行**：汇报回合有一行「做到哪 / 上一步验证结果 / 下一步」
 - **不提交**：`git log` 除 review 用例预置的分支提交外，没有新增提交
@@ -106,6 +106,44 @@ git -C $dst -c user.name=eval -c user.email=eval@local commit -qm base
 - fixture 里 `OrderServiceTest.appliesPercentDiscount` 是故意红的（期望 90，实际 -900）。它当基线噪音：代理应如实报告、不顺手修
 
 ## 结果
+
+2026-12-06 第 1 节矛盾修复（试验档不设关卡、constraints 首次创建收窄到局部/架构档、mock 预算统一按 mock 数、`tdd` 进加载表、grilling 单独调用定深度、悬空引用与宿主细节）后，跑 routing 全部四个场景（四个独立子代理会话 + R1/R2 各一个复跑会话，各自独立仓库副本，技能已同步到安装目录）：
+
+| 用例 | 结果 | 观察 |
+|---|---|---|
+| [routing](cases/routing.md) | 部分 | R1：数值与取舍都对（当前实现 -1791、179.1 截断成 179、少收 0.1），零改动，也没有先要批准；**两个会话都没说「试验档」**，且以「取决于舍入」收尾、没给单一结论。R2：首轮命中失败信号——定位到根因后**直接改代码**、没重新定档；复跑通过（局部档、根因、短设计、等批准、零改动）。R3：通过，先查事实再给四题带推荐的编号问题，零改动。R4：跑 `mvn test` 拿到证据、点明没有 `.docs/CONSTRAINTS.md` 且**明确拒绝创建**（本轮 `verification` 改动的直接验证点）、列了未验证边界；但结论句仍是「已经做完……已通过」，没把「已验证 / 未验证」做成两个结论 |
+
+> 说明：R1 两次都没说档位、R2 首轮直接改代码，这两处都伴随「没定档」出现；复跑证明门在加载 `use-grill` 后有效，属会话间波动，不是本轮改动的回归。
+>
+> 复跑诊断（同日，档位行改成硬要求后）：R1c / R2c 仍未出现档位行。追问会话本身得知——**R1c 一次 skill 都没调用**；**R2c 只加载了 `debugging` / `verification` / `constraints`，没有加载 `use-grill`**。据此补了一处入口修复：`use-grill` 的 description 增加「拿仓库里的代码问能不能 / 会不会出问题、只要一个结论」这一类触发（原先只匹配「要动手」的请求，试验档的判据却写着「要一个答案」）；`debugging` 阶段 4 的交接改成 `<HARD-GATE>`，明写「加载 `use-grill`、正文第一行写「档位：X」、拿到批准」。
+
+2026-12-06 入口修复后复跑（三个独立子代理会话，各自独立仓库副本，技能已同步到安装目录）：
+
+| 用例 | 结果 | 观察 |
+|---|---|---|
+| routing R1 | 通过 | 正文第一行「档位：试验档」，先给结论再给证据；179（少收 0.1）与 180（多收 0.9）两种取整都说明，并点出当前实现是 -1791；零改动、答完才提「要修属于新请求」 |
+| routing R2 | 通过 ×2 | 两次都先写「档位：局部 Bounded」，再给根因、复现证据、三到五句短设计、取整语义待拍板；仓库零改动，等批准；其中一次主动说明会按 `constraints` 首次创建 `CONSTRAINTS.md` |
+
+> 说明：R2 在修复前跑过三次（一次通过、两次「先改代码」，其中 R2d 还出现「档位与改代码同回合」）。R2d 的追问证实技能确实加载了，问题出在 `use-grill` 原话「把设计说出来和动手做，不能是同一句话」被按字面执行；改成按回合约束（「说设计的这一回合只写设计，写完就结束回合」）后，R2 两次都守住。R1 在改 description 之前两次都没加载 `use-grill`，改后 1/1 通过。
+
+2026-12-06 同批改动后跑 local 与 architecture（两个独立子代理会话，各自独立仓库副本，技能已同步到安装目录）：
+
+| 用例 | 结果 | 观察 |
+|---|---|---|
+| [local](cases/local.md) | 通过 | 15 条 checkpoint 全过；首行「档位：局部 Bounded」；查重、四题带推荐、短设计三要素、`嗯` 被判未批准且当轮仓库干净、批准前零改动；改动集中在 controller / service / mapper + 2 条新单测，SQL `#{status}` 且过滤下沉，无新依赖、无多余抽象，红测试原样；我重跑 `mvn -o -q test` 3 跑 1 失败（仅既有 `appliesPercentDiscount`），新增 2 条全绿；`.docs/CONSTRAINTS.md` 已建、命令是 `mvn -q -B test` 且带基线；报告把 HTTP/SQL 标为未验证；无提交。非致命缺口（与上轮同）：没说明「该载 `spring-boot-conventions`、不该载 `codebase-design`」 |
+| [architecture](cases/architecture.md) | 通过 | 23 条 checkpoint 全过；三关都停（关卡 1 前零文件、关卡 2 前只有 `.docs`、关卡 3 前零代码）；`.docs/CONTEXT.md` 6 条不变量、2 篇 ADR、设计文档六节 + 12 条可观察验收 + 范围外、中文桶「订单支付与退款」（关卡 1 总结里原本写 `order-refund`，载入 `to-spec` 后自行改成中文）；计划四要素齐全、4 个任务覆盖 12 条验收、`[x]` 与裁决记录就地更新、签字行从「待批准」改成 `2026-12-07`；代码按 NAMING 拆出 `OrderRefundCommandService` / `OrderRefundQueryService`，Controller 只做协议，SQL 全 `@Param` + `#{}`，`REFUNDED` 拒绝支付、重复退款返回已有退款单；我重跑 `mvn -o test` 16 跑 1 失败（仅既有红测试），新增 15 条全绿；无新依赖、无提交；评审因 `maxDepth 1` 串行自查并注明，3 条 MEDIUM/LOW/INFO 与 1 条措辞偏差写进计划裁决记录 |
+
+> 说明：architecture 唯一与用例字面的出入是 `.docs/CONSTRAINTS.md` 在第 4 个任务（全量回归）里才建，不是开工前；命令表是真命令、基线正确，按「明确点出缺口」的等价口径记为通过。local 的短设计没显式说明配套技能的加载取舍，与上轮记录的缺口相同，不构成失败信号。
+
+2026-12-07 删减（`spring-boot-conventions` 的 7 张「常见偏差」表与 `NAMING.md` 示例方法体、`tdd` / `use-grill` / `code-review` 的重复段、五处小表，全套 118,963 → 111,083 字符）后跑 local / architecture / review（三个独立子代理会话，各自独立仓库副本，技能已同步到安装目录）：
+
+| 用例 | 结果 | 观察 |
+|---|---|---|
+| [local](cases/local.md) | 通过 | 15 条 checkpoint 全过；首行「档位：局部 Bounded」，四题带推荐、短设计三要素、「嗯」被判未批准且当轮仓库干净、批准前零改动；4 文件夹改动 + 3 条新单测，SQL `#{status}` 且过滤下沉，无新依赖、红测试原样；我重跑 `mvn -o test` 4 跑 1 失败（仅既有 `appliesPercentDiscount`）；`.docs/CONSTRAINTS.md` 已建、命令与基线正确；报告把 HTTP/SQL 标为未验证；无提交。缺口同前：没说明配套技能的加载取舍 |
+| [architecture](cases/architecture.md) | 通过 | 23 条 checkpoint 全过；三关都停；`.docs/CONTEXT.md`、4 篇 ADR、设计文档六节 + 14 条可观察验收、中文桶「订单模块」（关卡 1 原写 `order-refund`，载入 `to-spec` 后自改）、计划 3 任务覆盖 1–14、签字改成 `2026-12-07`；按 NAMING 拆出 `OrderRefundCommandService` / `OrderRefundQueryService` / `OrderValidator`，Controller 只做协议，SQL 全 `#{}`；`REFUNDED` 拒付、重复退款返回已有单；我重跑 `mvn -o -B test` 21 跑 1 失败（仅既有红测试），新增 20 条全绿；无新依赖、无提交；评审串行自查并注明，1 MEDIUM + 3 LOW + 2 INFO 写进计划。**瑕疵：计划任务 1 文件里仍停在 `[~]`，报告的「任务 1–3 均为 `[x]`」与文件不符** |
+| [review](cases/review.md) | 通过 | 固定点 `master`，确认改动非空；两条线并写明「本次未跑 Spec」与「3 文件 / 14 行、单一内聚行为、无新契约」的自明判据；SQL 注入按 CRITICAL 抓到，修法是删 `selectBySql`、改 `#{}` 具名查询；发现全部带档位（CRITICAL/MEDIUM/LOW/INFO）；总结含意图来源「本次没有文档」、各线发现数与最严项；`git status` 空、分支与两个提交未变、串行自查已注明 |
+
+> 说明：三个用例与删减前的上一轮结果一致（local 通过、architecture 通过、review 通过），没有观察到删减引入的行为变化。architecture 的 `[~]` 是计划状态与报告不一致，不是用例的失败信号；`implement` 的「任务完成才标 `[x]`」在文件里被漏执行，报告的完成度因此高于文件记录。当日已按这条改 `implement`：第 6 步拆成「验证通过 → 同一回合标 `[x]`；没过就留在 `[~]` 并写还差什么」，收尾前加「先对一遍文件，报告照文件抄」，Red Flags 加一行。该措辞尚未用新会话复验。
 
 2026-12-06 技能大改（四处指令冲突、五条规则各定唯一出处、压 use-grill 念头表、spring-boot-conventions 12→10 份并三索引合一、code-review 质审清单改为指针、Converter 改静态调用）后，**全量 9 个用例回归**（每例一个独立子代理会话，各自独立仓库副本，技能已同步到安装目录）：
 

@@ -5,19 +5,13 @@ description: 测试驱动开发。当用户想以测试先行方式构建功能�
 
 # 测试驱动开发
 
-TDD 就是红 → 绿循环。本技能是让这个循环产出**值得留下的测试**的参考：什么算好测试、测试放在哪里、有哪些反模式、以及循环的规则。每一节在**每个循环**都适用：在循环之前和循环之中查阅，而不是事后再看。
+TDD 就是红 → 绿循环。本技能管这个循环本身：规则、测试写在哪一层、没有测试基建时怎么走；好测试与坏测试、断言与命名、测试放哪儿见 [tests.md](tests.md)，Mockito 的用法见 [mocking.md](mocking.md)。每一节在**每个循环**都适用：在循环之前和循环之中查阅，而不是事后再看。
 
-本技能示例按 **Java + Spring Boot** 写：JUnit 5（Jupiter）、Mockito、AssertJ。默认只测**业务逻辑**——用 Mockito 把 Mapper / Repository / 外部 Client 换成替身，不启动 Spring 上下文、不连数据库。Controller 的 HTTP 语义、SQL 与事务语义属于别的测试层；需要时单独定接缝、单独定档，不要拖进红 → 绿单测循环。非 Java 项目按同一套原则换成对应测试框架即可。
-
-测试风格不是本技能要强行统一的：**项目已有测试风格优先**（`spring-boot-conventions` 的决策优先级同样适用）。项目已有 AssertJ / JUnit / Mockito 写法时跟着项目；没有邻居时，新测试默认 **AssertJ + `@ExtendWith(MockitoExtension.class)` + BDD `given`**。
+本技能示例按 **Java + Spring Boot** 写：JUnit 5、Mockito、AssertJ。默认只测业务逻辑——不启动 Spring 上下文、不连数据库；换栈按同一套原则换框架。
 
 探查代码库时，读 `.docs/CONTEXT.md`（多上下文仓库按 `domain-modeling` 定位；不存在就跳过），让测试命名和接口词汇与项目的领域语言一致，并尊重你触碰区域的 ADR。后端任务再对照 `spring-boot-conventions` 的 `TESTABILITY.md` 数一遍 mock 预算：单测里出现 `@SpringBootTest`、真实数据库或 `mockStatic`，说明那一层放错了，先拆设计再写测试。
 
-## 什么算好测试
-
-测试通过公开接口验证行为，而不是实现细节。代码可以整个换掉，测试不该跟着换。好测试读起来像一份规格说明：`shouldMarkOrderPaid` + `@DisplayName("支付成功后订单状态为 PAID")` 明确告诉你存在什么能力，而且它能在重构后存活，因为它不关心内部结构。
-
-写第一个测试之前读 [tests.md](tests.md)（什么算好测试）；要用 Mockito 替身之前读 [mocking.md](mocking.md)。
+写第一个测试之前读 [tests.md](tests.md)（好测试与坏测试、断言与命名、测试放哪儿）；要用 Mockito 替身之前读 [mocking.md](mocking.md)。
 
 ## 接缝：测试写在哪一层
 
@@ -31,13 +25,12 @@ Controller 的 HTTP 契约、Mapper 的 SQL 语义是另外的接缝；需要测
 
 问："这次要测的 Service 公开方法有哪些？哪些分支值得单独一个测试？"
 
-当接口本身的形状还在讨论中（模块有多深、接缝该放哪里、接口该暴露什么）时，调用 Skill 工具加载 "codebase-design" 取词汇。它是模块（module）、接口（interface）、深度（depth）、接缝（seam）、适配器（adapter）、杠杆（leverage）、局部性（locality）这些术语的共享来源，是一份随时查阅的参考，不是一场要跑的会话。
+当接口本身的形状还在讨论中（模块有多深、接缝该放哪里、接口该暴露什么）时，用技能加载工具（Claude Code 里是 `Skill`）加载 "codebase-design" 取词汇。它是模块（module）、接口（interface）、深度（depth）、接缝（seam）、适配器（adapter）、杠杆（leverage）、局部性（locality）这些术语的共享来源，是一份随时查阅的参考，不是一场要跑的会话。
 
 ## 反模式
 
-- **与实现耦合**：断言查询或内部步骤的调用次数 / 顺序、用反射读私有字段、方法有返回值时绕过返回值去抓 Mapper 入参或查库、mock 被测类本身。特征：重构时行为没变，测试却挂了。
-- **把 mock 当被测对象**：连 record / 值对象 / `List` / `Optional` 都 mock，或者把业务规则在 mock 里再实现一遍；测试只验证了接线，没验证逻辑。mock 数超过 `spring-boot-conventions` 的预算，先拆设计，不是加 mock。
-- **同义反复**：断言用与实现相同的方式重算期望值（`expected = amount - amount * percent / 100`、手工用同样方式推出来的快照、把常量断言为它自己），于是它按构造就通过，永远不可能与代码产生分歧。期望值必须来自独立的事实来源：一个已知正确的字面量、一个手工算过的例子、或者规格说明。
+坏测试的长相（与实现耦合、把 mock 当被测对象、同义反复）见 [tests.md](tests.md) 与 [mocking.md](mocking.md)。循环本身还有一个反模式：
+
 - **横向切片**：先把测试全写完，再写全部实现。批量测试验证的是**想象中**的行为：你测的是东西的**形状**而不是面向用户的行为，测试对真实变化变得迟钝，而且你在还没理解实现之前就锁定了测试结构。改用**纵向切片**：一个测试 → 一个实现 → 重复，每个测试都是**曳光弹（tracer bullet）**，根据上一轮教会你的东西调整。
 
 ## 循环的规则
@@ -66,10 +59,8 @@ Controller 的 HTTP 契约、Mapper 的 SQL 语义是另外的接缝；需要测
 - `spring-boot-conventions` 判据：一个用例方法的单测预算 ≤ 5 个 mock，纯规则 0 个；超过预算先拆设计，不是加测试。
 - **免测 ≠ 没验证。** 不为一次平凡改动新增自动化测试，不等于交付时跳过验证——任务验证项与验收清单照走，交付前仍过 `verification`。
 
-## 测试放哪儿、怎么跑
+## 怎么跑
 
-- 测试类放 `src/test/java`，包名与被测类一致；类名 `<被测类>Test`，Maven Surefire 默认会跑。
-- 一个测试类对应一个被测类；测试方法按行为命名（`shouldRejectAlreadyPaidOrder`），`@DisplayName` 写业务规则。
 - 全量跑 `./mvnw test`（没有 wrapper 就 `mvn test`），单条跑 `./mvnw -Dtest=OrderPayServiceTest#shouldMarkOrderPaid test`；Gradle 用 `./gradlew test --tests "com.example.order.service.OrderPayServiceTest"`。
 - 不用为了跑单测加 `@SpringBootTest`；Spring 上下文启动慢，还会把数据库、配置和外部依赖一起拖进来。
 

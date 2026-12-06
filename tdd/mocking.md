@@ -138,7 +138,4 @@ LocalDate today = LocalDate.now();
 
 ## mock 数量是设计信号
 
-- 纯规则（状态判定、阈值、封顶、百分比）：0 个 mock，直接 `new`，参数化覆盖边界。
-- 用例编排（校验 → 取数 → 写 → 组装）：≤ 5 个 mock；超过说明这个方法承担了多个用例，按 `spring-boot-conventions` 的 `TESTABILITY.md` 拆。
-- 需要 `@SpringBootTest`、真实数据库或 `mockStatic` 才能测：不是“测试难写”，是规则、取数、写库揉在了一起；先拆设计，再写测试。
-- mock 数不是越多越安全；mock 越多，测试越像在验证接线，而不是验证业务逻辑。
+预算（纯规则 0 个、用例编排 ≤ 5 个、基础设施交给集成测试）与超过预算怎么拆，见 `spring-boot-conventions` 的 `TESTABILITY.md`，本技能不另定一套。这里只留一条：mock 数不是越多越安全；mock 越多，测试越像在验证接线，而不是验证业务逻辑。

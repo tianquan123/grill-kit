@@ -78,15 +78,3 @@ public OrderVO detail(Long id) {
 - 同一入参多个目标时拆了转换器，而不是加 `toXxx` 方法。
 - Converter 能零 mock 单测。
 
-## 常见偏差
-
-| 念头 | 更稳妥的判断 |
-|---|---|
-| 「就几个字段，直接在 Service 里 set 更快」 | 字段会随接口一起长；业务方法被 set 占满后，规则和顺序就看不见了 |
-| 「建个 `XxxConverterImpl` 更规范」 | static 方法已经承载逻辑，没有实现类可建；只有生成器或项目惯例需要 Impl 时才建 |
-| 「注入转换器更符合 Spring 习惯」 | 转换器没有实例状态，注入只增加一个构造器依赖；直接 `XxxConverter.convert(...)` |
-| 「转换里顺手查一下用户名 / 当前时间」 | 那是一次取数；放进取数步骤，转换只接收已取好的数据 |
-| 「方法名都叫 convert，同一入参两种返回怎么办」 | 拆两个 Converter，按目标命名；不要发明 `toXxx` |
-| 「所有转换塞进一个 CommonConverter，省得找」 | 转换器按源对象拆；万能转换器会重新长成杂物间，列表重载还会撞名 |
-| 「项目里已经有 Assembler，顺便再加个 Converter」 | 新代码固定用 Converter，不再新增 Assembler；存量按项目自己的重构节奏处理，不在这条新增代码的范围里 |
-| 「Converter 里注入一个 Service 查字典」 | Converter 保持无状态；字典由调用方取好传进来，或者它就不是转换 |

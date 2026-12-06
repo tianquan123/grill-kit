@@ -35,7 +35,7 @@ use-grill ──► grilling ──► to-spec ──► to-plan ──► imple
 ```bash
 git clone https://github.com/tianquan123/grill-kit.git
 
-# 最小入口：够跑试验档与讨论；局部档还要 constraints 与 verification，因为交付前必须过质量底线并拿到证据
+# 最小集：试验档与讨论够用，也带上了质量底线与证据；局部档还缺 tdd 与 Java 仓库的 spring-boot-conventions，缺了按 use-grill 的「加载不到」降级
 cp -r grill-kit/{use-grill,discuss-mode,grilling,ponytail,constraints,verification} ~/.claude/skills/   # Claude Code
 cp -r grill-kit/{use-grill,discuss-mode,grilling,ponytail,constraints,verification} "$DSH_HOME/skills/" # DSH
 
@@ -43,7 +43,7 @@ cp -r grill-kit/{use-grill,discuss-mode,grilling,ponytail,constraints,verificati
 cp -r grill-kit/{use-grill,grilling,discuss-mode,to-spec,to-plan,implement,ponytail,verification,code-review,constraints,tdd,debugging,domain-modeling,codebase-design,spring-boot-conventions} ~/.claude/skills/
 ```
 
-无构建依赖：技能是纯 Markdown 加 YAML front matter，不需要构建，也不需要运行时。技能之间有依赖——`use-grill` 会强制加载 `discuss-mode`，架构档还会依次加载 `domain-modeling`、`to-spec`、`to-plan`、`implement`，收尾再走 `verification` 与 `code-review`；写代码前，`use-grill` 会加载配套技能 `ponytail`，后端任务还会加载 `spring-boot-conventions`，第一次跑验证前加载 `constraints`，`implement` 依赖这些预载。
+无构建依赖：技能是纯 Markdown 加 YAML front matter，不需要构建，也不需要运行时。技能之间有依赖——`use-grill` 会强制加载 `discuss-mode`，架构档还会依次加载 `domain-modeling`、`to-spec`、`to-plan`、`implement`，收尾再走 `verification` 与 `code-review`；写代码前，`use-grill` 会加载配套技能 `ponytail` 与 `tdd`，后端任务还会加载 `spring-boot-conventions`，第一次跑验证前加载 `constraints`，`implement` 依赖这些预载。
 
 ## 使用
 
@@ -69,7 +69,7 @@ cp -r grill-kit/{use-grill,grilling,discuss-mode,to-spec,to-plan,implement,ponyt
 【打开讨论模式】本次会话按结论先行、取舍讲透、不写安抚语输出；说 normal mode 关闭。
 ```
 
-技能既可以被模型按 `description` 自动选中，也可以由别的技能显式加载——`use-grill` 在开工时加载 `discuss-mode`，再按关卡加载 `to-spec`、`to-plan`、`implement`，写代码前再加载 `ponytail`；动结构的改动先加载 `codebase-design` 取词汇，后端任务再加载 `spring-boot-conventions` 取落点。哪一步必须停下来等人，由 `use-grill` 的关卡决定，而不是靠技能本身拒绝加载。
+技能既可以被模型按 `description` 自动选中，也可以由别的技能显式加载——`use-grill` 在开工时加载 `discuss-mode`，再按关卡加载 `to-spec`、`to-plan`、`implement`，写代码前再加载 `ponytail` 与 `tdd`；动结构的改动先加载 `codebase-design` 取词汇，后端任务再加载 `spring-boot-conventions` 取落点。哪一步必须停下来等人，由 `use-grill` 的关卡决定，而不是靠技能本身拒绝加载。
 
 ## 技能一览
 

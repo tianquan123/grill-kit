@@ -40,7 +40,7 @@ description: Spring Boot 后端的职责归属、分层与拆分指导：Control
     - 对象转换：业务方法里有没有成段 `set`，转换是否收进 Converter → [CONVERSION.md](CONVERSION.md)
     - 注释与语句形状：连续多个数据操作、看起来能删但不能删的写法、调用套调用、一行两次调用 → [READABILITY.md](READABILITY.md)
     - 命名：新增类的角色后缀是否落在后缀表里 → [NAMING.md](NAMING.md)
-7. **算测试账**——规则能不能零 mock 测、用例方法要几个 `given`、有没有隐式时间和静态调用挡路。产出：mock 数与是否先拆（[TESTABILITY.md](TESTABILITY.md)）。
+7. **算测试账**——规则能不能零 mock 测、用例方法要几个 mock、有没有隐式时间和静态调用挡路。产出：mock 数与是否先拆（[TESTABILITY.md](TESTABILITY.md)）。
 8. **偏离要出声**——不改默认原则就先讲清为什么、替代方案、代价。产出：偏离说明。
 
 写路径的关键决策要不要留痕、留几条，读 [LOGGING.md](LOGGING.md)；它与上面各步是并列的触发，不替代任何一步。

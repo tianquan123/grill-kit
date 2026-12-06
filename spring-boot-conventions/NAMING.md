@@ -60,23 +60,7 @@ public class OrderPayCommandService {
     private final PayChannelClient payChannelClient;
     private final PaymentMapper paymentMapper;
 
-    @Transactional
-    public PayResult pay(OrderPayCommand cmd) {
-        // 1.取订单：金额与状态以库里的为准，不存在抛业务异常 —— QueryService
-        Order order = orderQueryService.requireById(cmd.orderId());
-        // 2.校验可支付：状态与金额必须匹配 —— Validator
-        orderValidator.validatePayable(order, cmd.amount());
-        // 3.幂等判重，防止重复支付 —— Guard
-        paymentIdempotentGuard.check(order.id(), cmd.txId());
-        // 4.转换渠道请求 —— Converter（静态调用，不注入）
-        ChannelPayRequest req = ChannelPayConverter.convert(order, cmd);
-        // 5.远程预支付 —— Client
-        ChannelPayResponse resp = payChannelClient.prePay(req);
-        // 6.转换并落库支付流水 —— Converter + Mapper
-        PaymentRecord record = PaymentConverter.convert(resp, order.id());
-        paymentMapper.insert(record);
-        return PayResult.ok(resp.paymentNo());
-    }
+    // 方法体见 [ORCHESTRATION.md](ORCHESTRATION.md) 的「示例」：取订单 → 校验 → 幂等 → 转换 → 外呼 → 落库
 }
 ```
 
@@ -88,14 +72,3 @@ public class OrderPayCommandService {
 - 没有新增 `Manager` / `Helper` / `Utils` 承担编排或业务逻辑；`Utils` 里只有纯函数。
 - 存量类没有被为了命名而改名。
 
-## 常见偏差
-
-| 念头 | 更稳妥的判断 |
-|---|---|
-| 「叫 `XxxManager` 更通用，以后什么都能放」 | 通用名字会变成杂物间；按角色后缀，一步一个协作者 |
-| 「一个 `OrderService` 里 pay 和 detail 都放，省一个类」 | 新代码写读分开；存量混合 Service 不强制拆，但新方法跟路径走 |
-| 「取数和校验都塞进 Validator，编排少一步」 | Validator 不查库；取数归 QueryService / Mapper，取数 + 断言用 `requireXxx` |
-| 「再建个 Helper 放公共逻辑」 | Helper 没有角色；公共逻辑归 Policy / Converter / Validator / Guard 或已有协作者 |
-| 「Utils 里顺手写个业务判断」 | Utils 只放纯函数；业务判断回 Validator / Policy |
-| 「Guard 里把订单状态也校验了吧」 | Guard 只守执行门槛；数据 / 状态校验归 Validator |
-| 「Gateway 和 Client 差不多，随便叫」 | 单实现用 Client；需要替换或多实现才用 Gateway |

@@ -58,9 +58,3 @@ public class OrderQueryService {
 - 循环里没有逐条查询；要展示的字段在查询时就取齐。
 - 这个查询走独立的 QueryService，还是按邻居直接透传，说得出理由。
 
-## 常见偏差
-
-| 念头 | 更稳妥的判断 |
-|---|---|
-| “查询 Service 没用，Controller 直接查 Mapper 就好” | 查库与暴露 Entity 进 Controller 是越界；需要组装 VO、屏蔽持久化结构、跨源拼装时，薄 QueryService 正当；纯透传按邻居定 |
-| “读接口里顺手建行、推进进度，省一次请求” | 读接口写库会把查询用例变成写用例；拆成显式推进步骤，由编排层决定何时调用（见 [TESTABILITY.md](TESTABILITY.md) 红线 5） |

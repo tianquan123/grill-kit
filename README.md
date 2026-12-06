@@ -82,18 +82,18 @@ cp -r grill-kit/{use-grill,grilling,discuss-mode,to-spec,to-plan,implement,ponyt
 | [implement](implement/SKILL.md) | 按实施计划逐任务实现：当前分支、当前会话、不提交，进度就地更新在计划文件里 | 计划已签字，开始写代码时 |
 | [verification](verification/SKILL.md) | 证据先于断言：没有本次实际跑出来的证据，不许说完成 / 修好 / 通过 | 声称完成之前；验证条件不允许时走显式降级路径 |
 | [constraints](constraints/SKILL.md) | 把这个仓库的「绿」写成 `.docs/CONSTRAINTS.md`（命令 + 底线），并在声称通过前核对这次 diff 有没有放松它 | 仓库没有成文质量门时；要跑构建 / 测试 / 静态检查时；想改测试或阈值让它变绿时 |
-| [code-review](code-review/SKILL.md) | 对一次改动按固定点做评审：Standards（是否合规范）、Spec（是否符合意图，简单改动可省）与质审（代码质量与风险）三条线按深度取舍，各配一个并行子代理，发现按 CRITICAL→INFO 分档 | 评审分支、PR、进行中的改动，或「从 X 起评审」 |
+| [code-review](code-review/SKILL.md) | 对一次改动按固定点做评审：Standards（是否合规范）、Spec（是否符合意图，简单改动可省）与质审（代码质量与风险，含方法粒度、分支拆分与可读性）三条线按深度取舍，各配一个并行子代理，发现按 CRITICAL→INFO 分档 | 评审分支、PR、进行中的改动，或「从 X 起评审」 |
 | [tdd](tdd/SKILL.md) | 红 → 绿循环的参考：Spring Boot 业务逻辑单测（JUnit 5 + Mockito + AssertJ，不启上下文、不连库）、什么算值得留下的测试、放哪里、有哪些反模式；重构另走独立任务；与 `ponytail` 的分工：它定验证规模、`tdd` 定红→绿节奏 | 想测试先行构建功能、修 bug 或给业务逻辑补单测时 |
 | [debugging](debugging/SKILL.md) | 先找根因，后谈修复；症状消失不等于问题解决 | 遇到报错、测试失败、行为不符预期，在提出任何修复之前 |
 | [domain-modeling](domain-modeling/SKILL.md) | 主动构建并打磨项目的领域模型，维护 `.docs/CONTEXT.md` 与 ADR | 讨论代码库术语、记录或修改 ADR 时 |
 | [codebase-design](codebase-design/SKILL.md) | 重构与深模块（接口小、内部实现多）的共享词汇：模块、接口、深度、接缝、适配器、删除检验；小接口藏大行为 | 重构代码或项目、拆分或合并模块、重新设计接口时 |
-| [spring-boot-conventions](spring-boot-conventions/SKILL.md) | Spring Boot 后端的职责归属、分层与拆分：先读邻居，再判断 Controller / Service / 持久层 / Client 的放置位置；写路径分步编排、读路径 QueryService 取数组装、写接口日志留痕、单测预算可核对 | 新增或修改 Spring Boot 后端代码时；`use-grill` 在写设计前按项目情况加载 |
+| [spring-boot-conventions](spring-boot-conventions/SKILL.md) | Spring Boot 后端的职责归属、分层与拆分：先读邻居，再判断 Controller / Service / 持久层 / Client 的放置位置；写路径分步编排、读路径 QueryService 取数组装、写接口日志留痕、注释与一行一件事、单测预算可核对 | 新增或修改 Spring Boot 后端代码时；`use-grill` 在写设计前按项目情况加载 |
 | [ponytail](ponytail/SKILL.md) | 极简实现：按「需不需要做 → 已有 → 标准库 → 平台原生 → 已装依赖 → 一行」的顺序逐级判断，只写能跑通的最少代码 | 要写代码时；`use-grill` 在进入实现前加载（试验档除外） |
 | [discuss-mode](discuss-mode/SKILL.md) | 讨论与汇报的输出协议：结论先行、事实/推断分清、方案给取舍、风险直说、只留有用的信息 | 想砍掉填充、客套和跑题时；说 `/discuss-mode` 开启（模式开关）；链上由 `use-grill` 强制加载 |
 
 `tdd` / `debugging` / `domain-modeling` / `codebase-design` 是配套技能，在对应环节被主链调用，也可以单独使用；`spring-boot-conventions` 同理，由 `use-grill` 在写设计前按项目情况加载；它与 `codebase-design` 共用一套词汇——后者给术语与原则，前者给 Spring 落点与判据，并在文中指回后者。两者要不要同时加载，看这次动的是不是**结构**（矩阵见 `use-grill` 的「写代码前的加载」）。`ponytail` 也是配套技能，由 `use-grill` 在进入实现前加载（试验档除外）。
 
-`spring-boot-conventions` 按主题拆开了：`SKILL.md` 只留决策优先级、规则强度、判断顺序与引用路由，判据分在 8 份参考文档里（5 份判断方法 + 3 份规范条文）。加载技能不会一次吃进全文，用到哪一份读哪一份。
+`spring-boot-conventions` 按主题拆开了：`SKILL.md` 只留决策优先级、规则强度、判断顺序与引用路由，判据分在 9 份参考文档里（5 份判断方法 + 4 份规范条文）。加载技能不会一次吃进全文，用到哪一份读哪一份。
 
 ## 范围外（刻意不做）
 
@@ -119,7 +119,7 @@ skill-name/
 ├── SKILL.md            # 技能正文；front matter 里的 name / description 决定何时被触发
 ├── agents/
 │   └── openai.yaml     # 界面信息（display_name / short_description；可选 default_prompt）
-└── ...                 # 按需拆分的参考文档，如 tdd/tests.md、codebase-design/DEEPENING.md；拆得最彻底的是 spring-boot-conventions/，8 份都在这一层
+└── ...                 # 按需拆分的参考文档，如 tdd/tests.md、codebase-design/DEEPENING.md；拆得最彻底的是 spring-boot-conventions/，9 份都在这一层
 ```
 
 ## 维护者

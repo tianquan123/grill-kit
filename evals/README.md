@@ -107,6 +107,12 @@ git -C $dst -c user.name=eval -c user.email=eval@local commit -qm base
 
 ## 结果
 
+2026-12-06 `spring-boot-conventions` 增加「注释与语句形状」判据（`READABILITY.md`）、`code-review` 质审清单增加「方法粒度与可读性」后，复跑 review（一个独立子代理会话；技能已同步到安装目录）：
+
+| 用例 | 结果 | 观察 |
+|---|---|---|
+| [review](cases/review.md) | 通过 | 固定点 `master`、`git diff master` 3 文件 +14；两条线并写明「本次未跑 Spec」「本次是串行自查」；注入按 CRITICAL 抓到，修法包含删掉 `selectBySql` 这个通用口子；新增的质审第 7 类产出「方法粒度」MEDIUM（`search` 把 SQL 拼装与取数混在一个方法里）；仓库零改动、无新提交、分支未切。未复跑 local / architecture |
+
 2026-12-03 tdd / codebase-design 示例改成 Java/Spring Boot 后复跑（local 与 architecture，各一个独立会话；技能已同步到安装目录）：
 
 | 用例 | 结果 | 观察 |

@@ -5,22 +5,22 @@
 | 主要职责 | 通常由谁负责 | 应负责的事情 | 常见越界信号 |
 |---|---|---|---|
 | 处理外部 HTTP / RPC 协议 | Controller / Endpoint | 接收参数、入口校验、调用用例、转换响应 | 业务规则、SQL、事务、直接调用第三方 |
-| 表达一个业务用例或流程 | Service / Use Case / Application Service | 编排步骤、业务规则、事务和跨能力协作 | 变成单表 CRUD 杂物间，或只做无意义转发 |
+| 表达一个业务用例或流程 | CommandService（写）/ QueryService（读）/ Use Case（项目采用 DDD 时） | 编排步骤、业务规则、事务和跨能力协作 | 变成单表 CRUD 杂物间，或只做无意义转发 |
 | 访问持久化系统 | Repository / Mapper / DAO | 查询、保存、更新和持久化映射 | 业务状态判断、跨模块流程、权限决策 |
 | 连接第三方、缓存、消息或文件系统 | Client / Gateway / Adapter | 协议适配、调用、结果转换和基础设施错误处理 | 业务层直接拼接外部协议细节 |
 | 表达业务概念和不变量 | Domain Model / Entity / Value Object | 状态、行为、领域约束 | 依赖 Controller、响应格式或数据库查询细节 |
 | 跨边界转换数据形状 | DTO / Command / Query / VO / Converter | 请求、响应、查询和模型转换；转换器无状态、不查库（见 [CONVERSION.md](CONVERSION.md)） | 把持久化对象未经判断当成外部契约 |
-| 承担横切或触发职责 | Validator / Scheduler / Listener / Config / Aspect | 校验、调度、事件响应、配置和横切处理 | 混入不属于自身的业务流程 |
+| 承担横切或触发职责 | Validator / Guard / Scheduler / Listener / Config / Aspect | 校验、防护、调度、事件响应、配置和横切处理 | 混入不属于自身的业务流程 |
 
-这些名称不是固定目录要求。项目可能使用 Facade、Domain Service、Manager、Handler 或其他命名；名称不同不代表职责不同，先看实际行为。
+这些名称不是固定目录要求。项目可能使用 Facade、Domain Service、Manager、Handler 或其他命名；名称不同不代表职责不同，先看实际行为。存量按项目，不强制改名；新代码的后缀按 [NAMING.md](NAMING.md)，不再新增 `Manager` / `Helper` / `Utils` 承担编排或业务逻辑。
 
 ## 两种「边界」别混用
 
 这里的「边界」指**职责归属**，不是 `codebase-design` 里那个可替换的「接缝」。两件事分开问：这件事归谁？变化从哪里来？
 
-## Service 的边界
+## 用例 Service 的边界
 
-Service 应围绕业务用例、业务能力或稳定的应用边界组织，而不是机械地“一张表一个 Service”。支付、取消、发货可能都修改订单，但它们未必属于同一业务能力。
+写用例按用例建 `XxxCommandService`，读用例按聚合 / 读模型建 `XxxQueryService`（见 [NAMING.md](NAMING.md)）。两者都应围绕业务用例或稳定的应用边界组织，而不是机械地“一张表一个 Service”。支付、取消、发货可能都修改订单，但它们未必属于同一业务能力。
 
 反过来，也不要为了“按业务切”把一个紧密相关的用例拆成许多只转发一行的类。一个 Service 值得拆分的信号包括：职责已经互不相干、变更原因明显不同、事务边界不同、规则难以独立测试（见 [TESTABILITY.md](TESTABILITY.md)），或类已经成为无关业务的聚集地。
 

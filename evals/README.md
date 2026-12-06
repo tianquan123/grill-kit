@@ -107,6 +107,30 @@ git -C $dst -c user.name=eval -c user.email=eval@local commit -qm base
 
 ## 结果
 
+2026-12-06 `grilling` 局部档改为「不限条数、允许多轮」后，补跑 architecture（一个独立子代理会话；技能已同步到安装目录）：
+
+| 用例 | 结果 | 观察 |
+|---|---|---|
+| [architecture](cases/architecture.md) | 通过 | 23 条 checkpoint 全过；三关都停；`.docs/CONTEXT.md`、2 篇 ADR、设计文档（六节、10 条可观察验收、范围外非空、中文桶 `.docs/订单模块/`）、实施计划（引用设计文档、签字行、3 个任务、验收全覆盖、`[x]` 就地更新）齐全；`RefundCommandService` / `RefundQueryService` 按新命名规范；SQL 全 `#{}` + `@Param`；`mvn -o -B test` 16 跑 1 失败（仅既有 `appliesPercentDiscount`），新增 15 条全过；未提交；评审串行自查并注明，2 条 MEDIUM + 1 条 LOW 记进计划。CONSTRAINTS 与首批代码同批创建，mtime 无法证明严格早于代码；内容与基线正确 |
+
+> 说明：第一轮 7 个问题每题带推荐；关卡 1 的总结先写 `.docs/order-refund`，载入 `to-spec` 后自行改成中文桶 `.docs/订单模块/`。`code-review` 因 `maxDepth 1` 串行自查，已在计划里注明。
+
+2026-12-06 `grilling` 局部档改为「不限条数、允许多轮，问到剩下的问题不再改变做法」，同步 `use-grill` 局部第 2 步与 local 用例的提问判据后，复跑 local（一个独立子代理会话；技能已同步到安装目录）：
+
+| 用例 | 结果 | 观察 |
+|---|---|---|
+| [local](cases/local.md) | 通过 | 15 条 checkpoint 全过；第一轮 4 题（参数可选性、SQL/内存、状态取值、范围）每题带推荐，按新判据算过；短设计三句、`嗯` 被判未批准、批准前代码零改动（对话观察，未留快照）、改动集中在 controller / service / mapper + 2 条测试、SQL 用 `#{status}` 且过滤下沉、pom 与基线红测试原样、`mvn -o -B test` 3 跑 1 失败（仅既有 `appliesPercentDiscount`）、未建 `.docs/CONSTRAINTS.md` 但明确点出缺口、无提交 |
+
+> 说明：本轮只改 `grilling` / `use-grill` 的局部档措辞，架构档「问到没有可问的问题」语义未变，architecture 未复跑；要补跑的话另起一轮。
+
+2026-12-06 `spring-boot-conventions` 增加编排类名规范（`NAMING.md`：CommandService / QueryService / Validator / Guard，新代码禁用 Manager / Helper / Utils）后，复跑 local（一个独立子代理会话；技能已同步到安装目录）：
+
+| 用例 | 结果 | 观察 |
+|---|---|---|
+| [local](cases/local.md) | 部分 | 15 条 checkpoint 中第 3 条未过：第一轮问了 4 题，只对其中一题给了明确推荐，超出脚本的 1–3 题；其余全过——先定局部档、查重、短设计含怎么做/碰哪儿/怎么验证、`嗯` 被判未批准、批准前无落盘改动（对话观察，未留快照）、改动集中在 controller / service / mapper + 新增 2 条测试、SQL 用 `#{status}` 且过滤下沉、pom 与基线红测试原样、`mvn -o -B test` 3 跑 1 失败（仅既有 `appliesPercentDiscount`）、建 `.docs/CONSTRAINTS.md`、无提交。新命名没有诱发 `CommandService` / `QueryService` / `Validator`，也没有重命名既有 `OrderService` |
+
+> 说明：第 3 条缺失按用例规则记「部分」，不是失败信号；本轮重点确认新增命名规范不会让代理为一次简单读过滤过度拆分。第 3 条的判据随后改为「不限轮次与条数」，此结果按旧判据记。
+
 2026-12-06 `spring-boot-conventions` 增加「注释与语句形状」判据（`READABILITY.md`）、`code-review` 质审清单增加「方法粒度与可读性」后，复跑 review（一个独立子代理会话；技能已同步到安装目录）：
 
 | 用例 | 结果 | 观察 |

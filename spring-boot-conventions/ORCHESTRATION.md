@@ -1,15 +1,15 @@
 # 写路径：用例编排
 
-写一个业务用例时，把 Service 的入口方法写成一段**任务编排定义**：先说第一步做什么、第二步做什么，每步一句注释，重活交给别人，入口方法本身保持短、可整段读完。
+写一个业务用例时，把 CommandService 的入口方法写成一段**任务编排定义**：先说第一步做什么、第二步做什么，每步一句注释，重活交给别人，入口方法本身保持短、可整段读完。
 
 ## 形态
 
 - **入口方法体 = 编号注释 + 每步一条委托调用**；方法内保留事务、步骤顺序、分支和返回组装。方法本身不写大段业务逻辑。
 - **每步一句注释**：写出这一步做什么，必要时写为什么放在这一步；不把方法名翻译成中文。编排之外的注释位置（连续数据操作、非显然决策、看起来能删的写法）见 [READABILITY.md](READABILITY.md)。
 - **三类委托目标**：
-    - 其它业务 Service：承载业务规则、状态流转、跨能力协作的步骤；
-    - 无状态助手 / Converter / 校验类：纯数据转换、格式整理、规则判断；不碰数据库、不持有状态（转换器的形态见 [CONVERSION.md](CONVERSION.md)）；
-    - Client / Gateway：远程调用、缓存、消息等外部依赖。
+    - 其它 CommandService / QueryService：承载业务规则、状态流转、跨能力协作的步骤；
+    - Validator / Guard / Policy / Converter：校验、守门、规则判断、数据转换；Validator / Policy / Converter 不碰数据库、不持有状态，Guard 可以依赖缓存 / 锁（后缀见 [NAMING.md](NAMING.md)，转换器形态见 [CONVERSION.md](CONVERSION.md)）；
+    - Client / Gateway：远程调用、外部依赖。
 - **数据处理**：对象转换（Command → Entity、Entity → VO、字段改名、单位换算、枚举 ↔ 文案）交给 `XxxConverter`，业务方法里只出现一行 `convert`（见 [CONVERSION.md](CONVERSION.md)）。不跨对象的简单表达式（拼 key、算百分比）就地内联。入参是另一次调用的返回值时，先落具名局部变量再传，不写成调用套调用（见 [READABILITY.md](READABILITY.md)）。
 - **步骤粒度**：一步对应一个有明确意图的独立小任务。既不把一个步骤拆成一行转发的空壳方法，也不在一步里堆多条互不相关的操作。
 - **例外**：项目既有风格优先；极简单的单表 CRUD 或只读查询不必强行编排。分步本身不是价值，顺序、事务、分支、失败处理和清晰意图才是；没有这些值的「转发」依然是无意义转发，不是编排。读路径的形态见 [READ-PATH.md](READ-PATH.md)。
@@ -46,17 +46,20 @@
 ## 示例（仅示意形态，命名和结构以项目邻居为准）
 
 ```java
+// OrderPayCommandService：一个写用例一个类，一个事务边界
 @Transactional
 public PayResult pay(OrderPayCommand cmd) {
-    // 1.校验订单状态与支付金额 —— 委托校验 Service
-    Order order = orderValidator.validatePayable(cmd.orderId(), cmd.amount());
-    // 2.幂等判重，防止重复支付 —— 委托无状态助手
-    idempotentGuard.check(order.id(), cmd.txId());
-    // 3.装配渠道请求 —— 委托 Converter
+    // 1.取订单：金额与状态以库里的为准，不存在抛业务异常 —— 委托 QueryService
+    Order order = orderQueryService.requireById(cmd.orderId());
+    // 2.校验订单状态与支付金额 —— 委托 Validator，只接收已取好的对象
+    orderValidator.validatePayable(order, cmd.amount());
+    // 3.幂等判重，防止重复支付 —— 委托 Guard
+    paymentIdempotentGuard.check(order.id(), cmd.txId());
+    // 4.转换渠道请求 —— 委托 Converter
     ChannelPayRequest req = channelPayConverter.convert(order, cmd);
-    // 4.远程调用支付渠道 —— 委托 Client
+    // 5.远程调用支付渠道 —— 委托 Client
     ChannelPayResponse resp = payChannelClient.prePay(req);
-    // 5.转换并落库支付流水 —— 先转换，再把局部变量交给 Mapper
+    // 6.转换并落库支付流水 —— 先转换，再把局部变量交给 Mapper
     PaymentRecord record = paymentConverter.convert(resp, order.id());
     paymentMapper.insert(record);
     return PayResult.ok(resp.paymentNo());
@@ -66,7 +69,7 @@ public PayResult pay(OrderPayCommand cmd) {
 ## 完成标准
 
 - 入口方法能整段读完，不跳读、不需要展开其它类才能看懂顺序。
-- 每一步都说得出一句意图，且落在明确的 Service / 工具类 / Client 上；注释写的是意图与顺序，不是方法名直译。
+- 每一步都说得出一句意图，且落在角色明确的协作者上（CommandService / QueryService / Validator / Guard / Policy / Converter / Client），类名后缀符合 [NAMING.md](NAMING.md)；注释写的是意图与顺序，不是方法名直译。
 - 事务、步骤顺序、分支和失败处理留在入口，不下沉，也不散落到各步。
 - 没有一行转发的空壳方法，也没有一步塞进多条互不相关的操作；入参不是「调用套调用」。
 

@@ -20,7 +20,7 @@
 | 念头 | 更稳妥的判断 |
 |---|---|
 | “Service 只做转发就没价值” | 有真实编排价值的转发（顺序、事务、分支、失败处理、清晰意图）不是无意义转发；无意义转发指没有任何决策与值的转发 |
-| “每步都要拆成一个 private 方法” | 步骤委托给其它 Service / 工具类 / Client，入口方法内联注释分步；只有单步复杂到影响阅读才抽 helper |
+| “每步都要拆成一个 private 方法” | 步骤委托给角色明确的协作者（CommandService / QueryService、Validator / Guard / Policy / Converter、Client），入口方法内联注释分步；只有单步复杂到影响阅读才抽 helper |
 | “所有查询都必须批量、所有文案都必须常量化” | 先看数据规模、复用范围和项目约定，记录必要的例外 |
 | “读接口里顺手建行、推进进度，省一次请求” | 读接口写库会把查询用例变成写用例；拆成显式推进步骤，由编排层决定何时调用 |
 
@@ -34,6 +34,18 @@
 | “注释写细点，防止以后忘” | 过期注释会被当成事实；写「为什么」，改行为时同一处改掉 |
 | “每个 if 都抽一个方法” | 分支里各有一段实现才拆；一行转发不拆，判据见 [ORCHESTRATION.md](ORCHESTRATION.md) |
 | “一个方法把取数、规则、写库、组装都做了，省得拆” | 编排入口里取数 → 调用 → 组装是常态，不算；判定看两点：方法里是不是塞了两个互不相关的业务动作，以及规则、取数、组装能不能各自被单独测（单测预算见 [TESTABILITY.md](TESTABILITY.md)） |
+
+## 命名与角色
+
+| 念头 | 更稳妥的判断 |
+|---|---|
+| “叫 `XxxManager` 更通用，以后什么都能放” | 通用名字会变成杂物间；新代码按角色后缀（[NAMING.md](NAMING.md)），不再新增 Manager / Helper / Utils |
+| “一个 `OrderService` 里 pay 和 detail 都放，省一个类” | 新代码写读分开：写 `XxxCommandService`、读 `XxxQueryService`；存量混合 Service 不强制拆 |
+| “取数和校验都塞进 Validator，编排少一步” | Validator 不查库；取数归 QueryService / Mapper，取数 + 断言用 `requireXxx` |
+| “再建个 Helper 放公共逻辑” | Helper 没有角色；公共逻辑归 Policy / Converter / Validator / Guard 或已有协作者 |
+| “Utils 里顺手写个业务判断” | Utils 只放纯函数；业务判断回 Validator / Policy |
+| “Guard 里把订单状态也校验了吧” | Guard 只守执行门槛（幂等、权限、并发、限额）；数据 / 状态校验归 Validator |
+| “Gateway 和 Client 差不多，随便叫” | 单实现用 Client；需要替换或多实现才用 Gateway |
 
 ## 对象转换
 

@@ -1,6 +1,6 @@
 ---
 name: spring-boot-conventions
-description: Spring Boot 后端的职责归属、分层与拆分指导：Controller/Service/Mapper 边界、用例编排、读写路径形态、注释与语句形状、对象转换与 Converter、可测性与单测预算。动手改代码前先走 use-grill 定档。
+description: Spring Boot 后端的职责归属、分层与拆分指导：Controller/Service/Mapper 边界、编排类名与角色后缀（CommandService / QueryService / Validator / Guard）、用例编排、读写路径形态、注释与语句形状、对象转换与 Converter、可测性与单测预算。动手改代码前先走 use-grill 定档。
 ---
 
 # Spring Boot 后端设计规范
@@ -22,7 +22,7 @@ description: Spring Boot 后端的职责归属、分层与拆分指导：Control
 | 类别 | 包含 | 怎么偏离 |
 |---|---|---|
 | 硬规则 | [TESTABILITY.md](TESTABILITY.md) 的十条红线、[LOGGING.md](LOGGING.md) 的打点预算、[READABILITY.md](READABILITY.md) 的注释位置与语句形状 | 只有项目已有相反成文规范时才偏离，并在说明里点名依据 |
-| 默认方向 | [DEFAULTS.md](DEFAULTS.md) 的 11 条原则、写 / 读路径形态、[CONVERSION.md](CONVERSION.md) 的转换归属 | 项目邻居、技术栈特性或用户要求优先；偏离说明依据、替代方案、代价 |
+| 默认方向 | [DEFAULTS.md](DEFAULTS.md) 的 11 条原则、[NAMING.md](NAMING.md) 的后缀表与禁用名单、写 / 读路径形态、[CONVERSION.md](CONVERSION.md) 的转换归属 | 项目邻居、技术栈特性或用户要求优先；偏离说明依据、替代方案、代价 |
 | 判断方法 | [PROJECT-FIRST.md](PROJECT-FIRST.md)、[RESPONSIBILITY.md](RESPONSIBILITY.md) | 方法是用来取证据的，不是默认答案：答案来自项目，不适用时说明项目证据 |
 | 反例参考 | [PITFALLS.md](PITFALLS.md) | 用来对照，不是禁令清单 |
 
@@ -33,14 +33,15 @@ description: Spring Boot 后端的职责归属、分层与拆分指导：Control
 1. **找邻居**——同模块相近代码怎么分层、命名、处理异常和事务。产出：具体的类名或文件路径（[PROJECT-FIRST.md](PROJECT-FIRST.md)）。
 2. **说清职责**——这段代码主要负责什么、输入输出、副作用。产出：一句话职责。
 3. **定边界**——归哪个现有边界，还是确有新边界。产出：归属结论与依据（[RESPONSIBILITY.md](RESPONSIBILITY.md)）。
-4. **对齐风格**——命名、异常、事务、映射、测试跟着邻居走。产出：与邻居不一致的地方及其理由。
+4. **对齐风格**——新增类的命名按 [NAMING.md](NAMING.md) 的后缀表，存量命名跟邻居；异常、事务、映射、测试跟着邻居走。产出：与邻居不一致的地方及其理由。
 5. **扫风险**——越界、重复副作用、并发、敏感数据、查询规模。产出：命中的风险项，或“无”。
-6. **看路径**——写路径是否可读作分步编排、每步由明确的 Service / 工具类 / Client 承担、
-   关键决策点是否留痕；对象转换是否收进 Converter、业务方法里有没有成段 `set`；连续多个数据
-   操作、看起来能删但不能删的写法有没有注释；有没有把调用套调用、一行两次调用写成一句。
-   读路径 Controller 只做协议、QueryService 取数并组装 VO。产出：入口方法形态
-   （[ORCHESTRATION.md](ORCHESTRATION.md)、[READ-PATH.md](READ-PATH.md)、[LOGGING.md](LOGGING.md)、
-   [READABILITY.md](READABILITY.md)、[CONVERSION.md](CONVERSION.md)）。
+6. **看路径**——写路径是否可读作分步编排、每步是否落在角色明确的协作者上（CommandService /
+   QueryService / Validator / Guard / Policy / Converter / Client）、关键决策点是否留痕；
+   对象转换是否收进 Converter、业务方法里有没有成段 `set`；连续多个数据操作、看起来能删但
+   不能删的写法有没有注释；有没有把调用套调用、一行两次调用写成一句。读路径 Controller 只做
+   协议、QueryService 取数并组装 VO。产出：入口方法形态（[ORCHESTRATION.md](ORCHESTRATION.md)、
+   [READ-PATH.md](READ-PATH.md)、[LOGGING.md](LOGGING.md)、[READABILITY.md](READABILITY.md)、
+   [CONVERSION.md](CONVERSION.md)、[NAMING.md](NAMING.md)）。
 7. **算测试账**——规则能不能零 mock 测、用例方法要几个 `given`、有没有隐式时间和静态调用
    挡路。产出：mock 数与是否先拆（[TESTABILITY.md](TESTABILITY.md)）。
 8. **偏离要出声**——不改默认原则就先讲清为什么、替代方案、代价。产出：偏离说明。
@@ -64,6 +65,7 @@ description: Spring Boot 后端的职责归属、分层与拆分指导：Control
 **对齐规范**
 
 - 没有明确邻居，需要默认方向 → [DEFAULTS.md](DEFAULTS.md)
+- 编排与协作类该叫什么、后缀怎么选 → [NAMING.md](NAMING.md)
 - 判断哪里必须写注释、一行能塞几件事、什么时候拆局部变量 → [READABILITY.md](READABILITY.md)
 - 对象转换该住在哪、Converter 怎么命名、方法怎么放 → [CONVERSION.md](CONVERSION.md)
 - 写接口需要留日志 → [LOGGING.md](LOGGING.md)
@@ -83,7 +85,7 @@ description: Spring Boot 后端的职责归属、分层与拆分指导：Control
 | 文件 | 主要职责 / 由谁负责 | 参考邻居或依据 | 边界变化 |
 |---|---|---|---|
 | `OrderController` | 接入层：接收请求并调用用例 | `OrderQueryController` 的响应和校验方式 | 不承载支付规则 |
-| `OrderPayService` | 业务层：编排支付用例 | `OrderQueryService` 的事务和异常风格 | 新增支付业务边界 |
+| `OrderPayCommandService` | 业务层：编排支付用例 | `OrderQueryService` 的事务和异常风格 | 新增支付业务边界 |
 | `OrderPayMapper` | 数据层：支付记录持久化 | 同模块已有 Mapper | 不新增业务判断 |
 
 “邻居”应尽量指向实际类或文件；如果没有直接邻居，写明查过的依据和为什么这样定职责归属。

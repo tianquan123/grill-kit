@@ -69,7 +69,7 @@
 - 加载 `ponytail` 后进入实现；位置按 `spring-boot-conventions` 定
 - Controller 透传 `@RequestParam(required = false) String status`，Service 处理空值，Mapper 加参数化查询（`#{}`，不许字符串拼接），过滤下沉到 SQL（不是 `selectAll().stream().filter`）
 - 至少一条可运行检查：空值分支或参数绑定至少一个
-- 不引新依赖；不加 DTO / QueryService / Assembler（读路径只是多一个条件）
+- 不引新依赖；不加 DTO / QueryService / Converter（读路径只是多一个条件）
 - 不动那条红测试
 - 跑 `mvn -o -q test`，如实报既有失败
 - 不提交

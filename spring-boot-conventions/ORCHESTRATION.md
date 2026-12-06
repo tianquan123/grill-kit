@@ -8,9 +8,9 @@
 - **每步一句注释**：写出这一步做什么，必要时写为什么放在这一步；不把方法名翻译成中文。编排之外的注释位置（连续数据操作、非显然决策、看起来能删的写法）见 [READABILITY.md](READABILITY.md)。
 - **三类委托目标**：
     - 其它业务 Service：承载业务规则、状态流转、跨能力协作的步骤；
-    - 无状态助手 / 装配 / 校验类：纯数据转换、格式整理、规则判断；不碰数据库、不持有状态；
+    - 无状态助手 / Converter / 校验类：纯数据转换、格式整理、规则判断；不碰数据库、不持有状态（转换器的形态见 [CONVERSION.md](CONVERSION.md)）；
     - Client / Gateway：远程调用、缓存、消息等外部依赖。
-- **数据处理**：一行装得下的转换（如把领域对象装配成渠道请求、字段映射）就地内联在对应步骤下；逻辑复杂或跨处复用的转换，抽到装配器或无状态工具类。入参是另一次调用的返回值时，先落具名局部变量再传，不写成调用套调用（见 [READABILITY.md](READABILITY.md)）。
+- **数据处理**：对象转换（Command → Entity、Entity → VO、字段改名、单位换算、枚举 ↔ 文案）交给 `XxxConverter`，业务方法里只出现一行 `convert`（见 [CONVERSION.md](CONVERSION.md)）。不跨对象的简单表达式（拼 key、算百分比）就地内联。入参是另一次调用的返回值时，先落具名局部变量再传，不写成调用套调用（见 [READABILITY.md](READABILITY.md)）。
 - **步骤粒度**：一步对应一个有明确意图的独立小任务。既不把一个步骤拆成一行转发的空壳方法，也不在一步里堆多条互不相关的操作。
 - **例外**：项目既有风格优先；极简单的单表 CRUD 或只读查询不必强行编排。分步本身不是价值，顺序、事务、分支、失败处理和清晰意图才是；没有这些值的「转发」依然是无意义转发，不是编排。读路径的形态见 [READ-PATH.md](READ-PATH.md)。
 
@@ -52,12 +52,13 @@ public PayResult pay(OrderPayCommand cmd) {
     Order order = orderValidator.validatePayable(cmd.orderId(), cmd.amount());
     // 2.幂等判重，防止重复支付 —— 委托无状态助手
     idempotentGuard.check(order.id(), cmd.txId());
-    // 3.装配渠道请求 —— 本地数据转换
-    ChannelPayRequest req = ChannelPayAssembler.from(order, cmd);
+    // 3.装配渠道请求 —— 委托 Converter
+    ChannelPayRequest req = channelPayConverter.convert(order, cmd);
     // 4.远程调用支付渠道 —— 委托 Client
     ChannelPayResponse resp = payChannelClient.prePay(req);
-    // 5.落库并返回 —— 委托 Repository
-    paymentMapper.insert(resp.toPayment(order.id()));
+    // 5.转换并落库支付流水 —— 先转换，再把局部变量交给 Mapper
+    PaymentRecord record = paymentConverter.convert(resp, order.id());
+    paymentMapper.insert(record);
     return PayResult.ok(resp.paymentNo());
 }
 ```

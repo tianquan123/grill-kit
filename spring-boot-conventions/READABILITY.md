@@ -60,7 +60,7 @@ boolean duplicated = record != null && record.txId().equals(cmd.txId());
 
 | 情况 | 反例 | 改法 |
 |---|---|---|
-| 入参是另一次调用的返回值 | `client.prePay(Assembler.from(mapper.selectById(id), cmd))` | 先取数、再装配、再调用，每步一个具名局部变量 |
+| 入参是另一次调用的返回值 | `client.prePay(converter.convert(mapper.selectById(id), cmd))` | 先取数、再转换、再调用，每步一个具名局部变量 |
 | 一行里两次调用 | `if (mapper.updateStatus(id, PAID) > 0) publisher.publish(e)` | 更新、判断、发布各占一句 |
 | 入参是三元或长链 | `send(user.getProfile().getPhone(), flag ? A : B)` | 取值、判定各自一句 |
 
@@ -89,14 +89,14 @@ boolean duplicated = record != null && record.txId().equals(cmd.txId());
 ## 示例（仅示意形态，命名与结构以项目邻居为准）
 
 ```java
-// 反例：一行里取数、装配、外呼；异常栈指向整行，读的人要从里往外拆
-ChannelPayResponse resp = payChannelClient.prePay(ChannelPayAssembler.from(orderMapper.selectById(cmd.orderId()), cmd));
+// 反例：一行里取数、转换、外呼；异常栈指向整行，读的人要从里往外拆
+ChannelPayResponse resp = payChannelClient.prePay(channelPayConverter.convert(orderMapper.selectById(cmd.orderId()), cmd));
 
 // 正例：每步一个具名结果，注释写业务含义
 // 取订单：支付金额与状态以库里的为准
 Order order = orderMapper.selectById(cmd.orderId());
-// 装配渠道请求：渠道字段名与库字段不同，映射只在这里出现一次
-ChannelPayRequest req = ChannelPayAssembler.from(order, cmd);
+// 转换渠道请求：渠道字段名与库字段不同，映射只在这里出现一次
+ChannelPayRequest req = channelPayConverter.convert(order, cmd);
 // 远程预支付：失败由 Client 翻译成业务异常，入口不吞
 ChannelPayResponse resp = payChannelClient.prePay(req);
 ```

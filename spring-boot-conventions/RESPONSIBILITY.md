@@ -9,7 +9,7 @@
 | 访问持久化系统 | Repository / Mapper / DAO | 查询、保存、更新和持久化映射 | 业务状态判断、跨模块流程、权限决策 |
 | 连接第三方、缓存、消息或文件系统 | Client / Gateway / Adapter | 协议适配、调用、结果转换和基础设施错误处理 | 业务层直接拼接外部协议细节 |
 | 表达业务概念和不变量 | Domain Model / Entity / Value Object | 状态、行为、领域约束 | 依赖 Controller、响应格式或数据库查询细节 |
-| 跨边界转换数据形状 | DTO / Command / Query / VO / Assembler | 请求、响应、查询和模型转换 | 把持久化对象未经判断当成外部契约 |
+| 跨边界转换数据形状 | DTO / Command / Query / VO / Converter | 请求、响应、查询和模型转换；转换器无状态、不查库（见 [CONVERSION.md](CONVERSION.md)） | 把持久化对象未经判断当成外部契约 |
 | 承担横切或触发职责 | Validator / Scheduler / Listener / Config / Aspect | 校验、调度、事件响应、配置和横切处理 | 混入不属于自身的业务流程 |
 
 这些名称不是固定目录要求。项目可能使用 Facade、Domain Service、Manager、Handler 或其他命名；名称不同不代表职责不同，先看实际行为。

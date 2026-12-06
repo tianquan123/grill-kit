@@ -1,6 +1,6 @@
 ---
 name: spring-boot-conventions
-description: Spring Boot 后端的职责归属、分层与拆分指导：Controller/Service/Mapper 边界、用例编排、读写路径形态、注释与语句形状、可测性与单测预算。动手改代码前先走 use-grill 定档。
+description: Spring Boot 后端的职责归属、分层与拆分指导：Controller/Service/Mapper 边界、用例编排、读写路径形态、注释与语句形状、对象转换与 Converter、可测性与单测预算。动手改代码前先走 use-grill 定档。
 ---
 
 # Spring Boot 后端设计规范
@@ -22,7 +22,7 @@ description: Spring Boot 后端的职责归属、分层与拆分指导：Control
 | 类别 | 包含 | 怎么偏离 |
 |---|---|---|
 | 硬规则 | [TESTABILITY.md](TESTABILITY.md) 的十条红线、[LOGGING.md](LOGGING.md) 的打点预算、[READABILITY.md](READABILITY.md) 的注释位置与语句形状 | 只有项目已有相反成文规范时才偏离，并在说明里点名依据 |
-| 默认方向 | [DEFAULTS.md](DEFAULTS.md) 的 11 条原则、写 / 读路径形态 | 项目邻居、技术栈特性或用户要求优先；偏离说明依据、替代方案、代价 |
+| 默认方向 | [DEFAULTS.md](DEFAULTS.md) 的 11 条原则、写 / 读路径形态、[CONVERSION.md](CONVERSION.md) 的转换归属 | 项目邻居、技术栈特性或用户要求优先；偏离说明依据、替代方案、代价 |
 | 判断方法 | [PROJECT-FIRST.md](PROJECT-FIRST.md)、[RESPONSIBILITY.md](RESPONSIBILITY.md) | 方法是用来取证据的，不是默认答案：答案来自项目，不适用时说明项目证据 |
 | 反例参考 | [PITFALLS.md](PITFALLS.md) | 用来对照，不是禁令清单 |
 
@@ -36,10 +36,11 @@ description: Spring Boot 后端的职责归属、分层与拆分指导：Control
 4. **对齐风格**——命名、异常、事务、映射、测试跟着邻居走。产出：与邻居不一致的地方及其理由。
 5. **扫风险**——越界、重复副作用、并发、敏感数据、查询规模。产出：命中的风险项，或“无”。
 6. **看路径**——写路径是否可读作分步编排、每步由明确的 Service / 工具类 / Client 承担、
-   关键决策点是否留痕；连续多个数据操作、看起来能删但不能删的写法有没有注释；有没有把
-   调用套调用、一行两次调用写成一句。读路径 Controller 只做协议、QueryService 取数并组装 VO。
-   产出：入口方法形态（[ORCHESTRATION.md](ORCHESTRATION.md)、[READ-PATH.md](READ-PATH.md)、
-   [LOGGING.md](LOGGING.md)、[READABILITY.md](READABILITY.md)）。
+   关键决策点是否留痕；对象转换是否收进 Converter、业务方法里有没有成段 `set`；连续多个数据
+   操作、看起来能删但不能删的写法有没有注释；有没有把调用套调用、一行两次调用写成一句。
+   读路径 Controller 只做协议、QueryService 取数并组装 VO。产出：入口方法形态
+   （[ORCHESTRATION.md](ORCHESTRATION.md)、[READ-PATH.md](READ-PATH.md)、[LOGGING.md](LOGGING.md)、
+   [READABILITY.md](READABILITY.md)、[CONVERSION.md](CONVERSION.md)）。
 7. **算测试账**——规则能不能零 mock 测、用例方法要几个 `given`、有没有隐式时间和静态调用
    挡路。产出：mock 数与是否先拆（[TESTABILITY.md](TESTABILITY.md)）。
 8. **偏离要出声**——不改默认原则就先讲清为什么、替代方案、代价。产出：偏离说明。
@@ -64,6 +65,7 @@ description: Spring Boot 后端的职责归属、分层与拆分指导：Control
 
 - 没有明确邻居，需要默认方向 → [DEFAULTS.md](DEFAULTS.md)
 - 判断哪里必须写注释、一行能塞几件事、什么时候拆局部变量 → [READABILITY.md](READABILITY.md)
+- 对象转换该住在哪、Converter 怎么命名、方法怎么放 → [CONVERSION.md](CONVERSION.md)
 - 写接口需要留日志 → [LOGGING.md](LOGGING.md)
 - 核对这次判断有没有踩常见坑 → [PITFALLS.md](PITFALLS.md)
 

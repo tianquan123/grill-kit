@@ -17,7 +17,7 @@
 只数**这个方法直接调用的协作者**，参数和返回值不算：
 
 - 算：Mapper / Repository、Client / Gateway、消息发送器、缓存、注入的事件发布器。
-- 不算：Command / Query / VO / DO 等数据对象、纯函数、静态装配器（`OrderAssembler.from(...)`）。
+- 不算：Command / Query / VO / DO 等数据对象、纯函数、纯转换器（`orderConverter.convert(...)`）。
 - 同一个协作者在一个方法里出现多次，也只算一个。
 - 规则优先用真对象：policy 直接 `new`，不 mock；`Clock` 用 `Clock.fixed(...)` 注入，不算 mock。
 
@@ -28,7 +28,7 @@
 | 症状 | 拆法 | 拆完的 mock 数 |
 |---|---|---|
 | 规则判断和取数混在一起 | 规则抽成 policy，`now` 与配置从参数传入 | 规则 0 个，用例少 1~2 个 |
-| 组装里又查库 | 组装拆成 Assembler 或 QueryService，输入是已取好的数据 | 组装 0 个，查询 1 个 |
+| 组装里又查库 | 转换拆成 Converter，取数交给 QueryService，输入是已取好的数据 | 转换 0 个，查询 1 个 |
 | 一个方法承担两个用例（读 + 推进、支付 + 通知） | 拆成两个公开用例，各自的事务边界 | 每个 ≤ 3 个 |
 | 外部依赖太多（渠道、缓存、消息都在一个用例里） | 主链路留同步调用，旁路改由事件或异步任务触发 | 主用例 ≤ 3 个 |
 
@@ -41,7 +41,7 @@
 1. **时间从参数或 `Clock` 取**：业务方法不出现 `new Date()`、`LocalDate.now()`、
    `System.currentTimeMillis()`；“今天”“当前季度”由入口算好传进来。
 2. **业务路径不直接调静态工具**：事件用注入的 `ApplicationEventPublisher`；格式化与
-   计算走注入的无状态组件。`XxxUtils.xxx()` 只允许出现在装配器或纯函数里。
+   计算走注入的无状态组件。`XxxUtils.xxx()` 只允许出现在转换器或纯函数里。
 3. **禁止 public 可变静态状态**：常量用 `private static final List.of(...)`，对外只暴露
    不可变视图；测试之间共享的全局可变集合会让用例顺序敏感、互相污染。
 4. **构造器注入 + `private final`**：字段 `@Autowired` 只作为旧代码豁免，新代码不写。
@@ -60,9 +60,7 @@
 
 ## 组装与取数分离
 
-VO 组装、字段映射、百分比换算抽成 Assembler 或无状态助手：输入是已取好的数据，输出是 VO。
-组装器可以零 mock 单测；取数失败也不会污染组装逻辑。组装方法里出现第二次 Mapper 调用，
-说明它其实是一个查询用例，而不是装配器。
+VO 组装、字段映射、百分比换算抽成 `XxxConverter`（接口 + default 方法）或无状态助手：输入是已取好的数据，输出是 VO。转换器可以零 mock 单测；取数失败也不会污染转换逻辑。转换方法里出现第二次 Mapper 调用，说明它其实是一个查询用例，而不是转换器（形态见 [CONVERSION.md](CONVERSION.md)）。
 
 ## 改法示意
 
@@ -81,7 +79,7 @@ public VO detail(Long id) {
     Machine m = machineGate.requireCoinMachine(id);      // 取数 + 明确异常
     long award = awardPolicy.price(m.gamePrice());       // 纯规则，可参数化测试
     Slam s = dailyRecord.getOrCreate(m, playerId);       // 唯一写点，单独测
-    return detailAssembler.from(s, award);               // 纯组装，零 mock
+    return detailConverter.convert(s, award);            // 纯转换，零 mock
 }
 ```
 

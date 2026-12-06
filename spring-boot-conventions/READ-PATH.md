@@ -5,7 +5,7 @@
 ## 形态
 
 - **Controller 只做协议**：接收参数、调用查询用例、转换响应；不注入 Mapper 拼查询，不把持久化对象直接交给表现层。
-- **查询用例 = 取数 + 组装**：取数下沉到 Mapper / Repository（或专门的读模型）；字段裁剪与转 VO 由 Service 或装配器完成，Controller 不负责拼装。
+- **查询用例 = 取数 + 组装**：取数下沉到 Mapper / Repository（或专门的读模型）；字段裁剪与转 VO 由 Service 调 `XxxConverter` 完成，Controller 不负责拼装。转换器的形态见 [CONVERSION.md](CONVERSION.md)。
 - **Entity 不直接成为返回契约**：默认返回 VO / DTO，把持久化结构挡在表现层之外（见 [DEFAULTS.md](DEFAULTS.md) 第 8 条）；分页返回 `Page` / `List<VO>`，不把 `Page<Entity>` 直接暴露。项目直接把 Entity 当契约时，按项目惯例。
 - **取数一次到位**：要展示的字段、关联数据在查询时就取齐，不在循环里逐条查（见 [DEFAULTS.md](DEFAULTS.md) 第 7 条），也不在表现层 / 序列化时才触发懒加载。
 - **纯读通常不加事务**：需要跨多次查询保证一致视角，或项目惯例是 `@Transactional(readOnly = true)` 时，按项目实践加。
@@ -35,7 +35,7 @@
 
 订单详情页要展示状态文案、金额（分转元）、商品名，三个值来自三个地方：订单表、商品表、状态枚举。
 
-组装放在 Controller，就会在列表页、详情页、导出接口各写一遍；放在 QueryService 里，取数一次、组装一次，三个入口共用。组装里如果还要再查一次商品表，那说明它其实是一个查询用例，不是装配器：把第二次取数挪进取数语句，而不是让装配器持有 Mapper。
+组装放在 Controller，就会在列表页、详情页、导出接口各写一遍；放在 QueryService 里，取数一次、转换一次，三个入口共用。组装里如果还要再查一次商品表，那说明它其实是一个查询用例，不是转换器：把第二次取数挪进取数语句，而不是让转换器持有 Mapper。
 
 ## 示例（仅示意形态，命名和结构以项目邻居为准）
 
@@ -45,8 +45,8 @@ public class OrderQueryService {
     public OrderDetailView detail(Long orderId) {
         // 一次取数：明细与行项查齐（不在循环里逐条查）
         OrderDetailData data = orderMapper.selectDetail(orderId);
-        // 组装 VO：把持久化结构转成对外契约
-        return OrderDetailAssembler.from(data);
+        // 组装 VO：转换交给 Converter，查询方法只做取数与调用
+        return orderDetailConverter.convert(data);
     }
 }
 ```

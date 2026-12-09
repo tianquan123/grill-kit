@@ -87,7 +87,7 @@ cp -r grill-kit/{use-grill,grilling,discuss-mode,to-spec,to-plan,implement,ponyt
 | [debugging](debugging/SKILL.md) | 先找根因，后谈修复；症状消失不等于问题解决 | 遇到报错、测试失败、行为不符预期，在提出任何修复之前 |
 | [domain-modeling](domain-modeling/SKILL.md) | 主动构建并打磨项目的领域模型，维护 `.docs/CONTEXT.md` 与 ADR | 讨论代码库术语、记录或修改 ADR 时 |
 | [codebase-design](codebase-design/SKILL.md) | 重构与深模块（接口小、内部实现多）的共享词汇：模块、接口、深度、接缝、适配器、删除检验；小接口藏大行为 | 重构代码或项目、拆分或合并模块、重新设计接口时 |
-| [spring-boot-conventions](spring-boot-conventions/SKILL.md) | Spring Boot 后端的职责归属、分层与拆分：先读邻居，再判断 Controller / Service / 持久层 / Client 的放置位置；编排类名按 CommandService / QueryService / Validator / Guard 固定；写路径分步编排、读路径 QueryService 取数组装、写接口日志留痕、注释与一行一件事、对象转换收进 Converter、单测预算可核对 | 新增或修改 Spring Boot 后端代码时；`use-grill` 在写设计前按项目情况加载 |
+| [spring-boot-conventions](spring-boot-conventions/SKILL.md) | Spring Boot 后端的职责归属、分层与拆分：先读邻居，再判断 Controller / Service / 持久层 / Client 的放置位置；编排类名按 CommandService / QueryService / Validator / Guard 固定；写路径分步编排、读路径 QueryService 取数组装、写接口日志只记异常（成功路径不打、一条日志一行）、注释与一行一件事、对象转换收进 Converter、单测预算可核对 | 新增或修改 Spring Boot 后端代码时；`use-grill` 在写设计前按项目情况加载 |
 | [ponytail](ponytail/SKILL.md) | 极简实现：按「需不需要做 → 已有 → 标准库 → 平台原生 → 已装依赖 → 一行」的顺序逐级判断，只写能跑通的最少代码 | 要写代码时；`use-grill` 在进入实现前加载（试验档除外） |
 | [discuss-mode](discuss-mode/SKILL.md) | 讨论与汇报的输出协议：结论先行、事实/推断分清、方案给取舍、风险直说、只留有用的信息 | 想砍掉填充与客套时；说 `/discuss-mode` 开启（模式开关）；链上由 `use-grill` 强制加载 |
 

@@ -77,7 +77,7 @@ boolean duplicated = record != null && record.txId().equals(cmd.txId());
 
 ### 参数与链式调用
 
-- 参数超过 4 个、或超过项目行宽：每个参数一行；有 formatter 就交给 formatter。
+- 参数超过 4 个、或超过项目行宽：每个参数一行；有 formatter 就交给 formatter。日志语句是例外，一条日志必须是一行（见 [LOGGING.md](LOGGING.md)）。
 - Builder / Stream：项目里怎么写就怎么写；一次流式处理能读完就别拆，中间夹了业务判断就抽成一个具名步骤。
 
 ### 与工具的关系

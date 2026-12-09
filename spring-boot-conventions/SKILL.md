@@ -21,7 +21,7 @@ description: Spring Boot 后端的职责归属、分层与拆分指导：Control
 
 | 类别 | 包含 | 怎么偏离 |
 |---|---|---|
-| 硬规则 | [TESTABILITY.md](TESTABILITY.md) 的十条红线、[LOGGING.md](LOGGING.md) 的打点预算、[READABILITY.md](READABILITY.md) 的注释位置与「一句一件事」（行宽、换行交给 formatter，不在硬规则内） | 只有项目已有相反成文规范时才偏离，并在说明里点名依据 |
+| 硬规则 | [TESTABILITY.md](TESTABILITY.md) 的十条红线、[LOGGING.md](LOGGING.md) 的打点预算与单行写法、[READABILITY.md](READABILITY.md) 的注释位置与「一句一件事」（行宽、换行交给 formatter，不在硬规则内；日志语句例外，见 LOGGING.md） | 只有项目已有相反成文规范时才偏离，并在说明里点名依据 |
 | 默认方向 | [DEFAULTS.md](DEFAULTS.md) 的 11 条原则、[NAMING.md](NAMING.md) 的后缀表与禁用名单、写 / 读路径形态、[CONVERSION.md](CONVERSION.md) 的转换归属 | 项目邻居、技术栈特性或用户要求优先；偏离说明依据、替代方案、代价 |
 | 判断方法 | [RESPONSIBILITY.md](RESPONSIBILITY.md) 的职责归属与「先读项目：四个问题」 | 方法是用来取证据的，不是默认答案：答案来自项目，不适用时说明项目证据 |
 
@@ -43,7 +43,7 @@ description: Spring Boot 后端的职责归属、分层与拆分指导：Control
 7. **算测试账**——规则能不能零 mock 测、用例方法要几个 mock、有没有隐式时间和静态调用挡路。产出：mock 数与是否先拆（[TESTABILITY.md](TESTABILITY.md)）。
 8. **偏离要出声**——不改默认原则就先讲清为什么、替代方案、代价。产出：偏离说明。
 
-写路径的关键决策要不要留痕、留几条，读 [LOGGING.md](LOGGING.md)；它与上面各步是并列的触发，不替代任何一步。
+写路径的拒绝与降级要不要留痕、留几条，读 [LOGGING.md](LOGGING.md)；它与上面各步是并列的触发，不替代任何一步。默认成功路径不打业务日志。
 
 ## 证据不足时
 

@@ -22,6 +22,7 @@ python3 evals/fast/test_model.py       # 档位/关卡模型的性质测试
 
 ## 加一条
 
+- 先判断值不值得加：一次翻车只记进 `bugs.py` 或用例，不写规则；同一类错误第二次出现，才抽成确定性检查或技能条文。
 - 新的文本不变量：在 `checks.py` 加函数、登记到 `CHECKS`，再在 `bugs.py` 加一条 deterministic。
 - 新的行为回归：加到 `bugs.py` 标 `llm-only`，在 `evals/cases/` 补 checkpoint；不要写成确定性检查。
 - 改了 `model.py` 的转移：同步改 `evals/INVARIANTS.md` 的证明，再跑 `test_model.py`。

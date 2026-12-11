@@ -13,7 +13,7 @@ use-grill ──► grilling ──► to-spec ──► to-plan ──► imple
 
 局部档与试验档不跑完整主链，链长见 [use-grill](use-grill/SKILL.md) 的「编排」节。
 
-`discuss-mode` 与 `constraints` 不在这条链上，它们是贯穿全线的**横切两层**：前者是**输出协议**，链上每轮按它说，`use-grill` 开工时必须先加载它；后者是**质量底线**，即这个仓库「绿」的定义，链上每个「声称通过」的点都以它为准，`use-grill` 会在第一次要跑验证之前加载它（存在的话先读，不存在则按 `constraints` 的首次创建流程补上）。
+`discuss-mode` 与 `constraints` 不在这条链上，它们是贯穿全线的**横切两层**：前者是**默认生效的输出协议**，链上每轮按它说，`use-grill` 开工时必须先加载它；后者是**质量底线**，即这个仓库「绿」的定义，链上每个「声称通过」的点都以它为准，`use-grill` 会在第一次要跑验证之前加载它（存在的话先读，不存在则按 `constraints` 的首次创建流程补上）。
 
 贯穿全套技能的一条底线：**随任务简单而缩水的是产出物，永远不是批准。**
 
@@ -64,9 +64,6 @@ cp -r grill-kit/{use-grill,grilling,discuss-mode,to-spec,to-plan,implement,ponyt
 
 > 用最少的代码把这个功能实现了
 【命中 ponytail】先按顺序判断：已有实现？标准库？平台原生？最后才写能跑通的最少代码。
-
-> /discuss-mode
-【打开讨论模式】本次会话按结论先行、取舍讲透、不写安抚语输出；说 normal mode 关闭。
 ```
 
 技能既可以被模型按 `description` 自动选中，也可以由别的技能显式加载——`use-grill` 在开工时加载 `discuss-mode`，再按关卡加载 `to-spec`、`to-plan`、`implement`，写代码前再加载 `ponytail` 与 `tdd`；动结构的改动先加载 `codebase-design` 取词汇，后端任务再加载 `spring-boot-conventions` 取落点。哪一步必须停下来等人，由 `use-grill` 的关卡决定，而不是靠技能本身拒绝加载。
@@ -89,7 +86,7 @@ cp -r grill-kit/{use-grill,grilling,discuss-mode,to-spec,to-plan,implement,ponyt
 | [codebase-design](codebase-design/SKILL.md) | 重构与深模块（接口小、内部实现多）的共享词汇：模块、接口、深度、接缝、适配器、删除检验；小接口藏大行为 | 重构代码或项目、拆分或合并模块、重新设计接口时 |
 | [spring-boot-conventions](spring-boot-conventions/SKILL.md) | Spring Boot 后端的职责归属、分层与拆分：先读邻居，再判断 Controller / Service / 持久层 / Client 的放置位置；编排类名按 CommandService / QueryService / Validator / Guard 固定；写路径分步编排、读路径 QueryService 取数组装、写接口日志只记异常（成功路径不打、一条日志一行）、注释与一行一件事、对象转换收进 Converter、单测预算可核对 | 新增或修改 Spring Boot 后端代码时；`use-grill` 在写设计前按项目情况加载 |
 | [ponytail](ponytail/SKILL.md) | 极简实现：按「需不需要做 → 已有 → 标准库 → 平台原生 → 已装依赖 → 一行」的顺序逐级判断，只写能跑通的最少代码 | 要写代码时；`use-grill` 在进入实现前加载（试验档除外） |
-| [discuss-mode](discuss-mode/SKILL.md) | 讨论与汇报的输出协议：结论先行、事实/推断分清、方案给取舍、风险直说、只留有用的信息 | 想砍掉填充与客套时；说 `/discuss-mode` 开启（模式开关）；链上由 `use-grill` 强制加载 |
+| [discuss-mode](discuss-mode/SKILL.md) | 讨论与汇报的输出协议，默认生效：结论先行、事实/推断分清、方案给取舍、风险直说、只留有用的信息 | 任何讨论、汇报、报错都按它输出，不用开启；链上由 `use-grill` 强制加载；说 `normal mode` 关闭 |
 
 `tdd` / `debugging` / `domain-modeling` / `codebase-design` 是配套技能，在对应环节被主链调用，也可以单独使用；`spring-boot-conventions` 同理，由 `use-grill` 在写设计前按项目情况加载；它与 `codebase-design` 共用一套词汇——后者给术语与原则，前者给 Spring 落点与判据，并在文中指回后者。两者要不要同时加载，看这次动的是不是**结构**（矩阵见 `use-grill` 的「写代码前的加载」）。`ponytail` 也是配套技能，由 `use-grill` 在进入实现前加载（试验档除外）。
 
@@ -115,11 +112,13 @@ cp -r grill-kit/{use-grill,grilling,discuss-mode,to-spec,to-plan,implement,ponyt
 每个技能一个目录，技能名即目录名：
 
 ```text
-skill-name/
-├── SKILL.md            # 技能正文；front matter 里的 name / description 决定何时被触发
-├── agents/
-│   └── openai.yaml     # 界面信息（display_name / short_description；可选 default_prompt）
-└── ...                 # 按需拆分的参考文档，如 tdd/tests.md、codebase-design/DESIGN-IT-TWICE.md；拆得最彻底的是 spring-boot-conventions/，9 份都在这一层
+.
+├── SKILL-TEMPLATE.md   # 新技能骨架：什么时候用 / 需要什么输入 / 怎么走 / 附什么证据 / 什么时候必须问
+└── skill-name/
+    ├── SKILL.md            # 技能正文；front matter 里的 name / description 决定何时被触发
+    ├── agents/
+    │   └── openai.yaml     # 界面信息（display_name / short_description；可选 default_prompt）
+    └── ...                 # 按需拆分的参考文档，如 tdd/tests.md、codebase-design/DESIGN-IT-TWICE.md；拆得最彻底的是 spring-boot-conventions/，9 份都在这一层
 ```
 
 ## 维护者
@@ -129,10 +128,10 @@ skill-name/
 ## 贡献
 
 - 提问、报错、提需求都走 [Issues](https://github.com/tianquan123/grill-kit/issues)。
-- 接受 PR。加新技能时，一个目录一个技能，目录名与 front matter 里的 `name` 保持一致。
+- 接受 PR。加新技能时，一个目录一个技能，目录名与 front matter 里的 `name` 保持一致；骨架按 [SKILL-TEMPLATE.md](SKILL-TEMPLATE.md) 写，写完先把草稿给用户看。
 - 技能正文保持中文；`description` 要写清「什么时候用」，这是它被触发的唯一依据。
 - 动了技能就顺手更新本文件的「技能一览」，仓库里不留破链接。
-- 改完技能按 [evals/README.md](evals/README.md) 的用例跑一遍回归；改 `use-grill` 至少跑 local + architecture 两个，结果记在 [evals/README.md](evals/README.md) 的历史结果表里。
+- 改完技能按 [evals/README.md](evals/README.md) 的用例跑一遍回归；改 `use-grill` 至少跑 local + architecture 两个，结果记在 [evals/README.md](evals/README.md) 的历史结果表里。新增规则或检查之前，先读 [evals/fast/README.md](evals/fast/README.md) 的「加一条」。
 
 ## 许可
 

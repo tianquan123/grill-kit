@@ -11,7 +11,7 @@ use-grill ──► grilling ──► to-spec ──► to-plan ──► imple
    定档          拷问        设计文档      实施计划      逐任务实施        证据           三条线
 ```
 
-局部档与试验档不跑完整主链，链长见 [use-grill](use-grill/SKILL.md) 的「编排」表。
+局部档与试验档不跑完整主链，链长见 [use-grill](use-grill/SKILL.md) 的「编排」节。
 
 `discuss-mode` 与 `constraints` 不在这条链上，它们是贯穿全线的**横切两层**：前者是**输出协议**，链上每轮按它说，`use-grill` 开工时必须先加载它；后者是**质量底线**，即这个仓库「绿」的定义，链上每个「声称通过」的点都以它为准，`use-grill` 会在第一次要跑验证之前加载它（存在的话先读，不存在则按 `constraints` 的首次创建流程补上）。
 

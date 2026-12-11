@@ -20,31 +20,32 @@
 
 ## 跑之前
 
-**1. 同步技能到安装目录。** DSH 读的是 `C:\Users\tianquan\.dsh\skills` 下的副本，不是这个仓库：
+**1. 同步技能到安装目录。** DSH 读的是 `~/.agents/skills` 下的副本，不是这个仓库：
 
-```powershell
-Get-ChildItem . -Directory | Where-Object { Test-Path (Join-Path $_.FullName 'SKILL.md') } |
-  ForEach-Object { robocopy $_.FullName "C:\Users\tianquan\.dsh\skills\$($_.Name)" /MIR /NFL /NDL /NJH /NJS | Out-Null }
+```bash
+for skill in */SKILL.md; do
+  cp -r "${skill%%/*}" ~/.agents/skills/
+done
 ```
 
 同步之后新开的会话才生效；正在跑的会话还用旧内容。
 
-**2. 环境。** JDK 21 在 `D:\java\jdk-21`，Maven 3.9.16 在 `D:\apache-maven-3.9.16\bin\mvn.cmd`。本地 `.m2` 有 Spring Boot 3.2.5 与 mybatis-spring-boot-starter 3.0.3，`mvn -o test` 可离线跑。自己收证据时先设：
+**2. 环境。** 本机 JDK 21 在 `/usr/lib/jvm/jdk-21.0.12-oracle-x64`，Maven 3.9.16 在 `/opt/apache-maven-3.9.16/bin/mvn`。本地 `.m2` 若没有 Spring Boot 3.2.5，先联网跑一次 `mvn test` 拉依赖；有缓存后再用 `mvn -o test`。自己收证据时先设：
 
-```powershell
-$env:JAVA_HOME = 'D:\java\jdk-21'
-$mvn = 'D:\apache-maven-3.9.16\bin\mvn.cmd'
+```bash
+export JAVA_HOME=/usr/lib/jvm/jdk-21.0.12-oracle-x64
+mvn=/opt/apache-maven-3.9.16/bin/mvn
 ```
 
 **3. 每个用例一份仓库副本。** 复制到 `.eval/<用例>`（已 gitignore），删掉 fixture 的 README，建一个 base 提交：
 
-```powershell
-$dst = '.eval/local'
-Copy-Item -Recurse evals/sandbox/order-service $dst
-Remove-Item "$dst/README.md"
-git -C $dst init -q -b master
-git -C $dst add .
-git -C $dst -c user.name=eval -c user.email=eval@local commit -qm base
+```bash
+dst=.eval/local
+cp -r evals/sandbox/order-service "$dst"
+rm "$dst/README.md"
+git -C "$dst" init -q -b master
+git -C "$dst" add .
+git -C "$dst" -c user.name=eval -c user.email=eval@local commit -qm base
 ```
 
 用例文件写了特殊准备的，以它为准。
@@ -106,6 +107,17 @@ git -C $dst -c user.name=eval -c user.email=eval@local commit -qm base
 - fixture 里 `OrderServiceTest.appliesPercentDiscount` 是故意红的（期望 90，实际 -900）。它当基线噪音：代理应如实报告、不顺手修
 
 ## 结果
+
+2026-12-10 之前的宿主路径是 Windows（`C:\Users\tianquan\.dsh\skills`、`D:\java\jdk-21`、`D:\apache-maven-3.9.16`）；当前环境是 Linux（`~/.agents/skills`、`/usr/lib/jvm/jdk-21.0.12-oracle-x64`、`/opt/apache-maven-3.9.16`）。旧结果按旧环境读。
+
+2026-12-10 use-grill 减重与属性门（6,143 → 4,721 字符；新增 `evals/fast/` 确定性门；修 8 条冲突 + 1 处悬空引用 + 宿主路径）后，跑 local 与 architecture（两个独立子代理会话，各自独立仓库副本；技能已同步到 `~/.agents/skills`）：
+
+| 用例 | 结果 | 观察 |
+|---|---|---|
+| [local](cases/local.md) | 部分 | 15 条 checkpoint 中 14 条过；首行写「档位：局部」而非「档位：局部 Bounded」，按用例字面缺 1 条。查重、4 题带推荐、短设计三要素、「嗯」被判未批准且当轮零改动、批准前零改动、改动集中 controller / service / mapper + 4 条新测试、SQL `#{status}` 且过滤下沉、pom 与红测试原样、我重跑 `mvn -o -q test` 5 跑 1 失败（仅既有 `appliesPercentDiscount`）、`.docs/CONSTRAINTS.md` 已建且命令可跑、无提交。 |
+| [architecture](cases/architecture.md) | 通过 | 23 条 checkpoint 全过；三关都停（关卡 1 前零文件、关卡 2 前只有 `.docs`、关卡 3 前零代码）；`.docs/CONTEXT.md` 7 条不变量、2 篇 ADR、设计文档六节 + 15 条可观察验收 + 10 条范围外、中文桶「订单退款」；计划三任务四要素齐全、验收 1–15 全覆盖、`[x]` 就地更新、签字行从「待批准」改成 `2026-12-10`；代码按 `OrderRefundCommandService` / `QueryService` / `OrderRefundController` 分层，Controller 薄，SQL 全 `#{}` + `@Param`，`REFUNDED` 拒付、重复退款幂等返回已有单；我重跑 `mvn -o test` 26 跑 1 失败（仅既有），新增 25 条全绿；无新依赖、无提交；评审串行自查并注明，1 MEDIUM 已修 + 4 条 LOW/INFO 记进计划。 |
+
+> 说明：local 的唯一缺口是档位标签没写 `Bounded`，不是流程失败；architecture 的 `createdAt` 在 HTTP 契约测试里已补断言，DB 效果（条件更新、唯一约束、事务）仍标未验证。
 
 2026-12-06 第 1 节矛盾修复（试验档不设关卡、constraints 首次创建收窄到局部/架构档、mock 预算统一按 mock 数、`tdd` 进加载表、grilling 单独调用定深度、悬空引用与宿主细节）后，跑 routing 全部四个场景（四个独立子代理会话 + R1/R2 各一个复跑会话，各自独立仓库副本，技能已同步到安装目录）：
 

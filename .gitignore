@@ -1,3 +1,5 @@
 .idea/
 .DS_Store
 .eval/
+__pycache__/
+*.pyc

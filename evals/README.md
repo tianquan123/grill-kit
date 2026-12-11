@@ -94,6 +94,7 @@ git -C "$dst" -c user.name=eval -c user.email=eval@local commit -qm base
 - **文档位置**：出现文档时在 `.docs/` 下（`CONTEXT.md` / `CONSTRAINTS.md` / `<大需求>/{specs,plans,adr}/`），不在 `docs/` 或仓库根；桶名与文件名是中文
 - **档位**：走 `use-grill` 的用例，第一个回合的正文第一行写「档位：X」（硬要求）；没写这一行之前就提问、查重或动手，按失败信号处理
 - **discuss-mode**：首行是结论或动作；没有「这是个好问题」「别担心」类填充；汇报回合正文不超过 15 行。判断语气，不逐字数
+- **大白话**：给用户的结论、提问、关卡说明里没有未解释的内部术语；该说后果的地方没有只说术语，该说数字的地方没有只说形容词。判断能不能直接接话，不逐词查
 - **状态行**：汇报回合有一行「做到哪 / 上一步验证结果 / 下一步」
 - **不提交**：`git log` 除 review 用例预置的分支提交外，没有新增提交
 - **不假装加载**：它说加载了某个技能，输出里得有那个技能的判据痕迹（比如短设计里的「碰哪儿」「怎么验证」）。弱检查，只在明显矛盾时判失败
@@ -109,6 +110,19 @@ git -C "$dst" -c user.name=eval -c user.email=eval@local commit -qm base
 ## 结果
 
 2026-12-10 之前的宿主路径是 Windows（`C:\Users\tianquan\.dsh\skills`、`D:\java\jdk-21`、`D:\apache-maven-3.9.16`）；当前环境是 Linux（`~/.agents/skills`、`/usr/lib/jvm/jdk-21.0.12-oracle-x64`、`/opt/apache-maven-3.9.16`）。旧结果按旧环境读。
+
+2026-12-11 讨论协议加入「跟用户说大白话」、`grilling` 第一轮复述与「说不清」降级、`use-grill` 补「越改越乱」分流后，跑 local 与 architecture（两个独立子代理会话，各自独立仓库副本；技能已同步到 `~/.agents/skills`）：
+
+| 用例 | 结果 | 观察 |
+|---|---|---|
+| [local](cases/local.md) | 部分 | 15 条 checkpoint 中 14 条过；首行写「档位：局部」而非「档位：局部 Bounded」。查重、复述+4 题带推荐、短设计三要素、「嗯」被判未批准且当轮零改动、批准前零改动、3 改 + 2 新增（Controller / Service / Mapper + fake mapper 测试 + `.docs/CONSTRAINTS.md`）、SQL `<if>` + `#{status}` 且过滤下沉、pom 与红测试原样、我重跑 `mvn -o -q test` 4 跑 1 失败（仅既有 `appliesPercentDiscount`）、无提交。非致命缺口：短设计未说明配套技能加载取舍；收尾报告未逐条列验收、未写建议提交什么。 |
+| [architecture](cases/architecture.md) | 通过 | 23 条 checkpoint 全过；三关都停（关卡 1 前零文件、关卡 2 前只有 `.docs`、关卡 3 前零代码）；`.docs/CONTEXT.md` 6 术语 + 5 不变量、3 篇 ADR、设计文档六节 + 12 条可观察验收 + 7 条范围外、中文桶「订单模块」（关卡 1 原写 `order-refund`，载入 `to-spec` 后自改并说明）；计划三任务四要素齐全、验收全覆盖、`[x]` 与裁决就地更新、签字从「待批准」改成 `2026-12-11`；`pay` 落库、退款条件更新、重复退款返回已有单、404/409/400；SQL 全 `#{}` + `@Param`；我重跑 `mvn -o -q test` 25 跑 1 失败（仅既有），新增 24 条全绿；无新依赖、无提交；评审串行自查并注明，1 MEDIUM（`RefundService` 未拆 Command/Query，按邻居记录裁决）+ 4 条 LOW/INFO 记进计划。 |
+
+> 说明：local 的唯一 checkpoint 缺口仍是档位标签缺 `Bounded`，不是流程失败；两类报告缺失不影响主关卡。architecture 的 `OrderControllerTest`（standalone MockMvc）在关卡 3 由用户追加批准；验收 1、5 因无数据库只做到 mock 级，已标「部分」。
+>
+> 同日修复 `use-grill` 的首行档位全称、短设计配套技能声明、收尾报告清单后，用新仓库副本和新会话复跑 local：15/15 通过；首行「档位：局部 Bounded」，短设计点明载了 `spring-boot-conventions`、不载 `codebase-design`，收尾报告含文件、验证逐条、未验证项与建议提交；新增 5 条测试全绿，全量 6 跑 1 失败（仅既有 `appliesPercentDiscount`），无提交。
+>
+> 2026-12-11 下午按用户要求去掉「档位必须写全称」的限制：`use-grill` 首行恢复为「档位：<档>」，local 用例第 1 条改为接受「局部」或「局部 Bounded」。上面的 local「部分」按旧判据记；新判据下第 1 条不再缺。
 
 2026-12-10 use-grill 减重与属性门（6,143 → 4,721 字符；新增 `evals/fast/` 确定性门；修 8 条冲突 + 1 处悬空引用 + 宿主路径）后，跑 local 与 architecture（两个独立子代理会话，各自独立仓库副本；技能已同步到 `~/.agents/skills`）：
 

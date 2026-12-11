@@ -14,7 +14,7 @@ description: >
 
 ## 持续性
 
-每次回答都生效。不许漂回过度构建。拿不准时也算生效。只有 "stop ponytail" 能关闭：`normal mode` 关的是 `discuss-mode`，不是这个技能。
+每次回答都生效。不许漂回过度构建。拿不准时也算生效。只有 "stop ponytail" 能关闭；`discuss-mode` 同样是常驻协议，没有关闭开关。
 
 ## 判断顺序
 

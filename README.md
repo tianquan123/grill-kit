@@ -90,7 +90,7 @@ cp -r grill-kit/{use-grill,grilling,discuss-mode,to-spec,to-plan,implement,ponyt
 
 `tdd` / `debugging` / `domain-modeling` / `codebase-design` 是配套技能，在对应环节被主链调用，也可以单独使用；`spring-boot-conventions` 同理，由 `use-grill` 在写设计前按项目情况加载；它与 `codebase-design` 共用一套词汇——后者给术语与原则，前者给 Spring 落点与判据，并在文中指回后者。两者要不要同时加载，看这次动的是不是**结构**（矩阵见 `use-grill` 的「写代码前的加载」）。`ponytail` 也是配套技能，由 `use-grill` 在进入实现前加载（试验档除外）。
 
-`spring-boot-conventions` 按主题拆开了：`SKILL.md` 只留决策优先级、规则强度与判断顺序，判据分在 9 份参考文档里——判断方法 3 份（先读项目与职责归属、写路径、读路径），规范条文 5 份（默认原则、命名、可读性、转换、日志），硬规则 1 份（可测性的十条红线）。加载技能不会一次吃进全文，判断顺序走到哪一步、命中哪个触发条件，才读那一步点名的一份。
+`spring-boot-conventions` 按主题拆开了：`SKILL.md` 只留决策优先级、规则强度与判断顺序，判据分在 9 份参考文档里——判断方法 3 份（先读项目与职责归属、写路径、读路径），规范条文 5 份（默认原则、命名、可读性、转换、日志），硬规则 1 份（可测性的十条红线）。加载技能不会一次吃进全文，判断顺序走到哪一步、命中哪个触发条件，才读那一步点名的一份。另带一个同目录的 `check.py`：扫本次 `git diff` 的 Java 变更，按硬规则和几项形态规则输出 warning，不阻断，供模型自检。
 
 ## 范围外（刻意不做）
 

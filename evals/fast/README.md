@@ -8,6 +8,7 @@
 python3 evals/fast/run.py              # 全部通过才 exit 0
 python3 evals/fast/run.py --list
 python3 evals/fast/test_model.py       # 档位/关卡模型的性质测试
+python3 evals/fast/test_check.py       # spring-boot-conventions/check.py 的规则测试
 ```
 
 ## 两层的边界

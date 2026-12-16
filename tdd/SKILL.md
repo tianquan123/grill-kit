@@ -9,7 +9,7 @@ TDD 就是红 → 绿循环。本技能管这个循环本身：规则、测试�
 
 本技能示例按 **Java + Spring Boot** 写：JUnit 5、Mockito、AssertJ。默认只测业务逻辑——不启动 Spring 上下文、不连数据库；换栈按同一套原则换框架。
 
-探查代码库时，读 `.docs/CONTEXT.md`（多上下文仓库按 `domain-modeling` 定位；不存在就跳过），让测试命名和接口词汇与项目的领域语言一致，并尊重你触碰区域的 ADR。后端任务再对照 `spring-boot-conventions` 的 `TESTABILITY.md` 数一遍 mock 预算：单测里出现 `@SpringBootTest`、真实数据库或 `mockStatic`，说明那一层放错了，先拆设计再写测试。
+探查代码库时，读 `.docs/CONTEXT.md` 入口及其索引的本次相关上下文词表（按 `domain-modeling`；不存在就跳过），让测试命名和接口词汇与项目的领域语言一致，并尊重你触碰区域的 ADR。后端任务再对照 `spring-boot-conventions` 的 `TESTABILITY.md` 数一遍 mock 预算：单测里出现 `@SpringBootTest`、真实数据库或 `mockStatic`，说明那一层放错了，先拆设计再写测试。
 
 写第一个测试之前读 [tests.md](tests.md)（好测试与坏测试、断言与命名、测试放哪儿）；要用 Mockito 替身之前读 [mocking.md](mocking.md)。
 

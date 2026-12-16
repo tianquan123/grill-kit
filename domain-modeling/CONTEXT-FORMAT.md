@@ -1,6 +1,34 @@
 # CONTEXT.md 格式
 
-## 结构
+`.docs/CONTEXT.md` 是入口，只做上下文索引；每个上下文的术语与不变量写在 `.docs/contexts/<中文业务名>/CONTEXT.md`。
+
+## 入口：`.docs/CONTEXT.md`
+
+```md
+# {项目名称} 上下文入口
+
+{一句话，说明这个项目/系统是什么。}
+
+## 上下文
+
+| 上下文 | 负责什么 | 代码位置 | 词表 |
+|---|---|---|---|
+| 订单 | {一句话职责范围} | `src/...` | [订单](./contexts/订单/CONTEXT.md) |
+| 退款 | {一句话职责范围} | `src/...` | [退款](./contexts/退款/CONTEXT.md) |
+
+## 上下文关系
+
+- **订单 → 退款**：{跨上下文关系；没有就整段省略}
+```
+
+规则：
+
+- 入口只登记：每个上下文的名称、一句话职责、代码位置、词表链接，以及上下文之间的关系。不写术语定义、不变量或实现细节。
+- 每个上下文必须出现在索引里；新建 `.docs/contexts/<中文业务名>/CONTEXT.md` 时同一回合补入口索引。索引与词表对不上，按没写完处理。
+- `contexts/` 下的目录名用中文业务描述（`订单`、`退款`），不用代码目录名、英文或拼音；技术词保留原文。代码位置写在索引表的「代码位置」列。
+- 跨上下文共享的术语定义在拥有它的上下文文档里，别的上下文只链接；确实没有归属时建 `.docs/contexts/共享/CONTEXT.md` 并在入口登记。
+
+## 上下文词表：`.docs/contexts/<中文业务名>/CONTEXT.md`
 
 ```md
 # {上下文名称}
@@ -46,34 +74,15 @@ _避免_：Client、Buyer、Account
 - **需求不进这里。** "这次要支持部分取消"是需求，去 `.docs/<大需求>/specs/<slug>.md`。
 - 没有不变量时，整段省略。
 
-## 单上下文 vs 多上下文仓库
+## 上下文怎么切
 
-**单上下文（多数仓库）：** `.docs/CONTEXT.md` 一份。
+- 按业务边界切：术语自然聚在一起、读者一次只关心其中一块，就是一个上下文；模块或场景都行，不按文件大小切。
+- 一个术语只在一份上下文文档里定义。同一词在不同上下文里意思不同，就分别定义并写明各自适用范围。
+- 只有一个业务上下文时，仍是一份入口 `.docs/CONTEXT.md` + 一份 `.docs/contexts/<中文业务名>/CONTEXT.md`，不把术语写回入口。
+- 归属或切法拿不准时问用户，不要自己起名糊过去。
 
-**多上下文：** `.docs/CONTEXT-MAP.md` 列出各个上下文、它们在哪里、以及彼此的关系：
+## 怎么定位
 
-```md
-# Context Map（上下文地图）
-
-## 上下文
-
-- [Ordering](./contexts/ordering/CONTEXT.md)：接收并跟踪客户订单
-- [Billing](./contexts/billing/CONTEXT.md)：生成发票并处理付款
-- [Fulfillment](./contexts/fulfillment/CONTEXT.md)：管理仓库拣货与发货
-
-## 关系
-
-- **Ordering → Fulfillment**：Ordering 发出 `OrderPlaced` 事件；Fulfillment 消费它开始拣货
-- **Fulfillment → Billing**：Fulfillment 发出 `ShipmentDispatched` 事件；Billing 消费它生成发票
-- **Ordering ↔ Billing**：共享 `CustomerId` 与 `Money` 类型
-```
-
-该技能自行推断适用哪种结构：
-
-- 若存在 `.docs/CONTEXT-MAP.md`，读它找出各个上下文
-- 若只有 `.docs/CONTEXT.md`，即单上下文
-- 若两者都没有，在第一个术语确定时按需创建 `.docs/CONTEXT.md`
-
-只认 `.docs/`：仓库根的旧 `CONTEXT.md` / `CONTEXT-MAP.md` 不参与判断，也不用它。
-
-存在多个上下文时，推断当前话题属于哪一个。判断不出就问。
+- 读 `.docs/CONTEXT.md` 入口，按索引找到本次相关的上下文，再读 `.docs/contexts/<中文业务名>/CONTEXT.md`。
+- 若没有任何词汇文件，在第一条术语或不变量确定时按需创建：入口 `.docs/CONTEXT.md` 与所属上下文的词表一起建，词表登记进索引。
+- 只认 `.docs/`：仓库根的旧 `CONTEXT.md` / `CONTEXT-MAP.md` 不参与判断，也不用它。旧的 `.docs/CONTEXT-MAP.md` 不再读写；要不要迁移是用户的决定，你不代劳、也不双写。

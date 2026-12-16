@@ -82,7 +82,7 @@ cp -r grill-kit/{use-grill,grilling,discuss-mode,to-spec,to-plan,implement,ponyt
 | [code-review](code-review/SKILL.md) | 按固定点做 Standards、Spec、质审三线评审（简单改动可只跑两线），发现按严重度分档并排汇报 | 评审分支、PR、进行中的改动，或「从 X 起评审」 |
 | [tdd](tdd/SKILL.md) | 红 → 绿循环的参考：Spring Boot 业务逻辑单测（不启上下文、不连库）、测试写在哪一层、有哪些反模式；与 `ponytail` 的分工：它定验证规模、`tdd` 定红→绿节奏 | 想测试先行构建功能、修 bug 或给业务逻辑补单测时 |
 | [debugging](debugging/SKILL.md) | 先找根因，后谈修复；症状消失不等于问题解决 | 遇到报错、测试失败、行为不符预期，在提出任何修复之前 |
-| [domain-modeling](domain-modeling/SKILL.md) | 主动构建并打磨项目的领域模型，维护 `.docs/CONTEXT.md` 与 ADR | 讨论代码库术语、记录或修改 ADR 时 |
+| [domain-modeling](domain-modeling/SKILL.md) | 主动构建并打磨项目的领域模型，维护 `.docs/CONTEXT.md` 入口、各上下文词表与 ADR | 讨论代码库术语、记录或修改 ADR 时 |
 | [codebase-design](codebase-design/SKILL.md) | 重构与深模块（接口小、内部实现多）的共享词汇：模块、接口、深度、接缝、适配器、删除检验 | 重构代码或项目、拆分或合并模块、重新设计接口，或抱怨耦合重 / 不好测 / 改一处动全身时 |
 | [spring-boot-conventions](spring-boot-conventions/SKILL.md) | Spring Boot 后端的职责归属、分层与拆分：Controller / Service / Mapper 边界、编排类命名、读写路径、日志、转换与可测性 | 写设计或改后端代码前，先走 `use-grill` 定档 |
 | [ponytail](ponytail/SKILL.md) | 极简实现：按「需不需要做 → 已有 → 标准库 → 平台原生 → 已装依赖 → 一行」逐级判断，只写能跑通的最少代码 | 要写代码时；`use-grill` 在进入实现前加载（试验档除外）；说 ponytail 等触发词时 |

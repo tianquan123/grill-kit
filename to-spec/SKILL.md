@@ -13,7 +13,7 @@ description: 把谈定的内容固化成设计文档，写进 .docs/<大需求>/
 
 ## 流程
 
-1. 如果还没读过，先探查仓库当前状态。全文使用 `.docs/CONTEXT.md` 的术语（多上下文仓库按 `domain-modeling` 定位那份 `CONTEXT.md`），尊重你触碰区域的 ADR。
+1. 如果还没读过，先探查仓库当前状态。全文使用项目词汇：读 `.docs/CONTEXT.md` 入口，再按索引读本次相关上下文的 `.docs/contexts/<中文业务名>/CONTEXT.md`（按 `domain-modeling` 定位；不存在就跳过）；尊重你触碰区域的 ADR。
 2. 若这次改动覆盖多个互不依赖的子系统，先拆：每个子系统各自一份设计文档 → 计划 → 实施，各归各的大需求。
 3. 定归属：按「放哪儿」定出 `<大需求>` 与 `<slug>`。
 4. 写进 `.docs/<大需求>/specs/<slug>.md`（目录按需创建），把路径报给用户，并说明为什么归到这个大需求。
@@ -26,11 +26,10 @@ description: 把谈定的内容固化成设计文档，写进 .docs/<大需求>/
 
 ```text
 .docs/
-├── CONTEXT.md                      # 术语 + 领域不变量（domain-modeling 维护）
+├── CONTEXT.md                      # 上下文入口：索引 + 关系（domain-modeling 维护）
 ├── CONSTRAINTS.md                  # 「绿」的定义（constraints 维护）
 ├── adr/                            # 跨大需求的决策
-├── CONTEXT-MAP.md                  # 多上下文仓库才有
-├── contexts/<ctx>/CONTEXT.md       # 多上下文仓库：每个上下文一份，<ctx> 取代码里的目录名
+├── contexts/<中文业务名>/CONTEXT.md # 每个上下文一份：术语 + 领域不变量（domain-modeling 维护）
 └── 用户登录模块/                    # 一个大需求
     ├── specs/短信验证码登录.md       # 这次要什么、为什么（本技能）
     ├── plans/短信验证码登录.md       # 按什么顺序做（to-plan）
@@ -44,7 +43,7 @@ description: 把谈定的内容固化成设计文档，写进 .docs/<大需求>/
 - **先看再建**：列一遍 `.docs/`，语义上对得上就复用同一个桶。同一个大需求不许有两个桶。
 - 拿不准归到哪个大需求，就问用户；不要自己起个名字糊过去。
 - **`<slug>` 是这次改动的中文短名**，设计文档与计划共用。同一改动的修订写回同一文件；换了改动就换名字，同时把对应的计划一起改名，别留下孤儿。
-- **只认 `.docs/`**：`docs/specs|plans|adr` 与仓库根的 `CONTEXT.md` / `CONSTRAINTS.md` 都不再读写。要不要把旧文件迁进来是用户的决定，你不代劳、也不双写。
+- **只认 `.docs/`**：`docs/specs|plans|adr` 与仓库根的 `CONTEXT.md` / `CONSTRAINTS.md` 都不再读写；旧的 `.docs/CONTEXT-MAP.md` 同样不再读写。要不要把旧文件迁进来是用户的决定，你不代劳、也不双写。
 - `.docs/` 是隐藏目录，`rg` / `grep -r` 默认不进去；找现有文档用目录列举或 `--hidden`。
 - 这些文件随代码提交，不进 `.gitignore`。
 

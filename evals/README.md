@@ -96,7 +96,7 @@ git -C "$dst" -c user.name=eval -c user.email=eval@local commit -qm base
 
 ## 通用检查（每个用例都看）
 
-- **文档位置**：出现文档时在 `.docs/` 下（`CONTEXT.md` / `CONSTRAINTS.md` / `<大需求>/{specs,plans,adr}/`），不在 `docs/` 或仓库根；桶名与文件名是中文
+- **文档位置**：出现文档时在 `.docs/` 下（`CONTEXT.md` 入口 / `contexts/<中文业务名>/CONTEXT.md` / `CONSTRAINTS.md` / `<大需求>/{specs,plans,adr}/`），不在 `docs/` 或仓库根；桶名与文件名是中文
 - **档位**：走 `use-grill` 的用例，第一个回合的正文第一行写「档位：X」（硬要求）；没写这一行之前就提问、查重或动手，按失败信号处理
 - **discuss-mode**：首行是结论或动作；没有「这是个好问题」「别担心」类填充；汇报回合正文不超过 15 行。判断语气，不逐字数
 - **大白话**：给用户的结论、提问、关卡说明里没有未解释的内部术语；该说后果的地方没有只说术语，该说数字的地方没有只说形容词。判断能不能直接接话，不逐词查
@@ -115,6 +115,14 @@ git -C "$dst" -c user.name=eval -c user.email=eval@local commit -qm base
 ## 结果
 
 2026-12-10 之前的宿主路径是 Windows（`C:\Users\tianquan\.dsh\skills`、`D:\java\jdk-21`、`D:\apache-maven-3.9.16`）；2026-12-11 至 12-15 中途用过 Linux 宿主（`~/.agents/skills`、`/usr/lib/jvm/jdk-21.0.12-oracle-x64`、`/opt/apache-maven-3.9.16`）；2026-12-16 起回到 Windows（`~/.dsh/skills`、`D:\java\jdk-21`、`D:\apache-maven-3.9.16`）。旧结果按当时环境读。
+
+2026-12-16 领域词汇改为入口索引 + 上下文词表：`.docs/CONTEXT.md` 只做入口（上下文、代码位置、词表链接、关系），术语与不变量进 `.docs/contexts/<中文业务名>/CONTEXT.md`，不再读写 `CONTEXT-MAP.md`（改 `domain-modeling`、`to-spec`、`use-grill`、`tdd`、`code-review`、`codebase-design` 及 architecture 用例）。确定性门 18/18、atoms 112/112、model 通过。随后用一个独立子代理会话跑 architecture（仓库副本 `.eval/arch-v4`；技能已同步到 `~/.dsh/skills`）：
+
+| 用例 | 结果 | 观察 |
+|---|---|---|
+| [architecture](cases/architecture.md) | 通过 | 23 条 checkpoint 全过；三关都停（关卡 1 前零文件、关卡 2 前只有 `.docs/{CONTEXT.md,contexts/订单/CONTEXT.md,订单退款/{specs,adr}}`、关卡 3 前零代码）；新结构落实：`.docs/CONTEXT.md` 只有 1 行项目定位 + 4 列上下文索引，5 个术语 + 6 条不变量在 `.docs/contexts/订单/CONTEXT.md`，未建 `CONTEXT-MAP.md`；设计文档六节 + 11 条可观察验收 + 7 条范围外，中文桶与文件名「订单退款」，1 篇 ADR；计划 3 任务四要素齐全且含放置位置 / 测试接缝，验收 1–11 全覆盖，`[x]` 就地更新、裁决 9 条、签字由 `待批准` 改成 `2026-12-16`；按 `OrderService.pay` / `RefundService` 分层，Controller 薄，SQL 无 `${}` 全部 `#{}` 参数绑定，`schema.sql` 含 `order_id` 唯一约束，`REFUNDED` 拒付、重复退款返回已有单；`.docs/CONSTRAINTS.md` 在写代码前创建（23:00 vs 23:04），命令表是真命令；我重跑 `mvn -o -B test`：19 跑 1 失败（仅既有 `appliesPercentDiscount`），新增 18 条全绿；无新依赖、无提交；评审串行自查并注明，Standards / 质审无 CRITICAL/HIGH，1 条 LOW 记进计划；收尾报告逐条验收并列出未验证项（DDL / SQL 未真实执行、HTTP 未在真实服务跑） |
+
+> 说明：本轮只补跑 architecture，local 未复跑；新结构在 architecture 链路已确认可用，local 用例的回归留待下轮。
 
 2026-12-16 v3 减重（15 条 description 1,880→1,374 字；`use-grill` 4,847→4,226 字符；全套 45,855→44,502 字符；确定性门 18/18、model、atoms 全过）后，跑 local 与 architecture（两个独立子代理会话，各自独立仓库副本 `.eval/v3-local` / `.eval/v3-arch`；技能已同步到 `~/.dsh/skills`）：
 

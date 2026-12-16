@@ -86,11 +86,11 @@ description: 要写、改、拆、重构代码或说「开工」前先定档（�
 6. 交付前按 `constraints` 过五个放松动作，再按 `verification` 拿证据；收尾报告写清：碰了哪些文件、验证项逐条结论、没验证的东西、建议提交什么
 
 ### 架构
-1. 只读现有 `.docs/CONTEXT.md`（多上下文按 `domain-modeling` 定位）、ADR 和代码，先查重；按「写代码前的加载」加载 `codebase-design` 取词汇，分析现状与目标形态，不改文件
+1. 只读 `.docs/CONTEXT.md` 入口及其索引的本次相关上下文词表（按 `domain-modeling`）、ADR 和代码，先查重；按「写代码前的加载」加载 `codebase-design` 取词汇，分析现状与目标形态，不改文件
 2. `grilling`——问到没有可问的问题
 3. 碰后端先加载 `spring-boot-conventions`；总结谈定的意图、边界、要产出的文档，以及归到 `.docs/` 下哪个大需求
 4. **关卡 1**
-5. 批准后用 `domain-modeling` 落盘：术语与不变量进 `CONTEXT.md`，决策进 ADR
+5. 批准后用 `domain-modeling` 落盘：术语与不变量进所属上下文的 `CONTEXT.md`（入口登记索引），决策进 ADR
 6. `to-spec`——出设计文档
 7. **关卡 2**
 8. `to-plan`——出实施计划

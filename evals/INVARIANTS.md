@@ -99,6 +99,8 @@
 
 ## 反例：prose 没有满足的映射
 
+以下 C1–C9 / D1 的行号是 v1→v2（2026-12-10）审计时的快照，当时已按「处置」修复；v3 减重后行号再次变化，保留作历史记录。当前不变量以 `evals/fast/model.py` 与 `test_model.py` 为准。
+
 ## C1：discuss-mode 还留着句级批准
 
 `discuss-mode/SKILL.md:76` 写「把设计说出来和动手做，不能是同一句话」；`use-grill/SKILL.md:109` 已改成按回合。`use-grill/SKILL.md:28` 又说风格冲突以 discuss-mode 为准，于是 R2d 的旧读法有复发路径。**处置**：任务 4 把 discuss-mode 改成按回合，并给档位行留首行例外。

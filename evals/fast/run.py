@@ -2,12 +2,10 @@
 """Run the deterministic gate for the use-grill skill changes.
 
     python3 evals/fast/run.py             # 0 failures => exit 0
-    python3 evals/fast/run.py --expect-red # exactly the 9 known failures => exit 0
     python3 evals/fast/run.py --list
 """
 
 import argparse
-import re
 import sys
 import time
 from pathlib import Path
@@ -17,11 +15,6 @@ from checks import CHECK_NAMES, Check, run_checks
 
 
 HERE = Path(__file__).resolve().parent
-
-
-def parse_expected() -> set[str]:
-    text = (HERE / "expected-failures.md").read_text(encoding="utf-8")
-    return set(re.findall(r"^- `([a-z_]+)`", text, re.MULTILINE))
 
 
 def validate_ledger() -> Check:
@@ -48,7 +41,6 @@ def validate_ledger() -> Check:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--expect-red", action="store_true")
     parser.add_argument("--list", action="store_true")
     args = parser.parse_args(argv)
 
@@ -67,18 +59,6 @@ def main(argv: list[str] | None = None) -> int:
 
     failures = {check.name for check in checks if not check.ok}
     print(f"checks: {len(checks)}; failures: {len(failures)}; elapsed: {elapsed_ms:.1f} ms")
-
-    if args.expect_red:
-        expected = parse_expected()
-        missing = expected - failures
-        unexpected = failures - expected
-        if missing:
-            print(f"missing expected failures: {sorted(missing)}")
-        if unexpected:
-            print(f"unexpected failures: {sorted(unexpected)}")
-        ok = not missing and not unexpected and len(failures) == 9
-        print("expected red matched" if ok else "expected red mismatch")
-        return 0 if ok else 1
 
     return 0 if not failures else 1
 

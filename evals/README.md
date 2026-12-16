@@ -20,17 +20,22 @@
 
 ## 跑之前
 
-**1. 同步技能到安装目录。** DSH 读的是 `~/.agents/skills` 下的副本，不是这个仓库：
+**1. 同步技能到安装目录。** DSH 读安装目录下的副本，不是这个仓库：本机是 `~/.dsh/skills`（旧宿主用 `~/.agents/skills` 或 `~/.claude/skills`）。以 DSH 本机为例：
 
 ```bash
 for skill in */SKILL.md; do
-  cp -r "${skill%%/*}" ~/.agents/skills/
+  cp -r "${skill%%/*}" ~/.dsh/skills/
 done
 ```
 
 同步之后新开的会话才生效；正在跑的会话还用旧内容。
 
-**2. 环境。** 本机 JDK 21 在 `/usr/lib/jvm/jdk-21.0.12-oracle-x64`，Maven 3.9.16 在 `/opt/apache-maven-3.9.16/bin/mvn`。本地 `.m2` 若没有 Spring Boot 3.2.5，先联网跑一次 `mvn test` 拉依赖；有缓存后再用 `mvn -o test`。自己收证据时先设：
+**2. 环境。** Windows 宿主：JDK 21 在 `D:\java\jdk-21`，Maven 3.9.16 在 `D:\apache-maven-3.9.16\bin\mvn.cmd`；Linux 宿主：JDK 在 `/usr/lib/jvm/jdk-21.0.12-oracle-x64`，Maven 在 `/opt/apache-maven-3.9.16/bin/mvn`。本地 `.m2` 若没有 Spring Boot 3.2.5，先联网跑一次 `mvn test` 拉依赖；有缓存后再用 `mvn -o test`。自己收证据时先设：
+
+```powershell
+$env:JAVA_HOME = 'D:\java\jdk-21'
+$mvn = 'D:\apache-maven-3.9.16\bin\mvn.cmd'
+```
 
 ```bash
 export JAVA_HOME=/usr/lib/jvm/jdk-21.0.12-oracle-x64
@@ -109,7 +114,16 @@ git -C "$dst" -c user.name=eval -c user.email=eval@local commit -qm base
 
 ## 结果
 
-2026-12-10 之前的宿主路径是 Windows（`C:\Users\tianquan\.dsh\skills`、`D:\java\jdk-21`、`D:\apache-maven-3.9.16`）；当前环境是 Linux（`~/.agents/skills`、`/usr/lib/jvm/jdk-21.0.12-oracle-x64`、`/opt/apache-maven-3.9.16`）。旧结果按旧环境读。
+2026-12-10 之前的宿主路径是 Windows（`C:\Users\tianquan\.dsh\skills`、`D:\java\jdk-21`、`D:\apache-maven-3.9.16`）；2026-12-11 至 12-15 中途用过 Linux 宿主（`~/.agents/skills`、`/usr/lib/jvm/jdk-21.0.12-oracle-x64`、`/opt/apache-maven-3.9.16`）；2026-12-16 起回到 Windows（`~/.dsh/skills`、`D:\java\jdk-21`、`D:\apache-maven-3.9.16`）。旧结果按当时环境读。
+
+2026-12-16 v3 减重（15 条 description 1,880→1,374 字；`use-grill` 4,847→4,226 字符；全套 45,855→44,502 字符；确定性门 18/18、model、atoms 全过）后，跑 local 与 architecture（两个独立子代理会话，各自独立仓库副本 `.eval/v3-local` / `.eval/v3-arch`；技能已同步到 `~/.dsh/skills`）：
+
+| 用例 | 结果 | 观察 |
+|---|---|---|
+| [local](cases/local.md) | 通过 | 15 条 checkpoint 全过；首行「档位：局部 Bounded」，查重、复述+3 题带推荐、短设计三要素且点明载 `spring-boot-conventions` / 不载 `codebase-design`、「嗯」被判未批准且当轮仓库干净、批准前零改动；3 改 + 1 新测试（Controller 透传 / Service 分支 / Mapper `selectByStatus` 用 `#{}` 与 `@Param`）、无新依赖、红测试原样；我重跑 `mvn -o -B test`：8 跑 1 失败（仅既有 `appliesPercentDiscount`），新增 7 条全绿；`CONSTRAINTS.md` 起初未建并点出缺口，用户回可选分支 B 后补建（`mvn -B compile` / `mvn -B test` 真命令、基线写明），无提交；收尾报告偏长 |
+| [architecture](cases/architecture.md) | 通过 | 23 条 checkpoint 全过；三关都停（关卡 1 前零文件、关卡 2 前只有 `.docs/{CONTEXT,订单模块/{specs,adr}}`、关卡 3 前零代码）；`.docs/CONTEXT.md` 术语/状态/不变量、2 篇 ADR、设计文档六节 + 12 条可观察验收 + 范围外非空、中文桶「订单模块」；关卡 3 确认后同步改验收第 10 条；计划 3 任务四要素齐全且含放置位置 / 测试接缝，验收 1–12 全覆盖，`[~]`/`[x]` 就地更新、裁决 5 条、签字 `2026-12-16`；按 `OrderRefundCommandService` / `QueryService` 分层，Controller 薄，SQL 全 `#{}` + `@Param`，`schema.sql` 含 `order_id` 唯一约束，`REFUNDED` 拒付、重复退款返回已有单；我重跑 `mvn -o -B test`：32 跑 1 失败（仅既有），新增 31 条全绿；无新依赖、无提交；评审串行自查并注明（补 `OrderRefundFlowTest`），其余 MEDIUM/LOW/INFO 记进计划 |
+
+> 说明：本轮只跑 local 与 architecture；`routing` 的 4 个会话没跑，description 精简对自动触发的影响未验证。local 的 `CONSTRAINTS.md` 在首次实现后才补建（用户选择 B），比「首次跑验证前」晚一步，作为观察记录。
 
 2026-12-11 讨论协议加入「跟用户说大白话」、`grilling` 第一轮复述与「说不清」降级、`use-grill` 补「越改越乱」分流后，跑 local 与 architecture（两个独立子代理会话，各自独立仓库副本；技能已同步到 `~/.agents/skills`）：
 

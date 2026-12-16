@@ -1,6 +1,6 @@
 ---
 name: spring-boot-conventions
-description: Spring Boot 后端的职责归属、分层与拆分指导：Controller/Service/Mapper 边界、编排类名与角色后缀（CommandService / QueryService / Validator / Guard）、用例编排、读写路径形态、注释与语句形状、对象转换与 Converter、可测性与单测预算。动手改代码前先走 use-grill 定档。
+description: Spring Boot 后端的职责归属、分层与拆分：Controller / Service / Mapper 边界、编排类命名、读写路径、日志、转换、注释与可测性。写设计或改后端代码前先走 use-grill 定档。
 ---
 
 # Spring Boot 后端设计规范
@@ -68,6 +68,6 @@ description: Spring Boot 后端的职责归属、分层与拆分指导：Control
 
 “邻居”应尽量指向实际类或文件；如果没有直接邻居，写明查过的依据和为什么这样定职责归属。
 
-这条说明的落点：局部档就是对话里短设计的一部分（怎么做、碰哪儿、怎么验证）；架构档写进设计文档 / 实施计划，`implement` 进入实现后会把放置位置结论记进计划文件。
+这条说明的落点：局部档就是对话里短设计的一部分（怎么做、碰哪儿、怎么验证）；架构档写进实施计划（由 `to-plan` 写进任务）。设计文档只写意图与验收，不写文件路径和放置表。
 
 本技能的目标不是让所有代码看起来一样，而是让每个职责归属和拆分决定都有业务依据、项目依据和可解释的边界。

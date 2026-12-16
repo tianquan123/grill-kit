@@ -11,7 +11,7 @@ use-grill ──► grilling ──► to-spec ──► to-plan ──► imple
    定档          拷问        设计文档      实施计划      逐任务实施        证据           三条线
 ```
 
-局部档与试验档不跑完整主链，链长见 [use-grill](use-grill/SKILL.md) 的「编排」节。
+局部档与试验档不跑完整主链，链长见 [use-grill](use-grill/SKILL.md) 的「三条路」节。
 
 `discuss-mode` 与 `constraints` 不在这条链上，它们是贯穿全线的**横切两层**：前者是**默认生效的输出协议**，链上每轮按它说，`use-grill` 开工时必须先加载它；后者是**质量底线**，即这个仓库「绿」的定义，链上每个「声称通过」的点都以它为准，`use-grill` 会在第一次要跑验证之前加载它（存在的话先读，不存在则按 `constraints` 的首次创建流程补上）。
 
@@ -72,21 +72,21 @@ cp -r grill-kit/{use-grill,grilling,discuss-mode,to-spec,to-plan,implement,ponyt
 
 | 技能 | 作用 | 什么时候用 |
 |---|---|---|
-| [use-grill](use-grill/SKILL.md) | 开工先定档（试验档 / 局部 / 架构），再决定这条流程走多长，并取得开工批准 | 要新增 / 修改 / 重构代码；说「开工」「开始做」时（报错、纯评审、纯讨论走对应技能） |
-| [grilling](grilling/SKILL.md) | 把方案当决策树，一轮问完当前可问的问题，无情拷问直到达成共识 | 想压测自己的思路，或说出任何 "grill" 类触发词 |
-| [to-spec](to-spec/SKILL.md) | 把谈定的内容固化成设计文档，写进 `.docs/<大需求>/specs/<slug>.md`：意图、取舍、验收清单、范围外 | 访谈结束、准备冻结意图时 |
-| [to-plan](to-plan/SKILL.md) | 把设计文档变成带状态字段的实施计划，写进 `.docs/<大需求>/plans/<slug>.md` | 设计已签字、准备排任务时 |
-| [implement](implement/SKILL.md) | 按实施计划逐任务实现：当前分支、当前会话、不提交，进度就地更新在计划文件里 | 计划已签字，开始写代码时 |
-| [verification](verification/SKILL.md) | 证据先于断言：没有本次实际跑出来的证据，不许说完成 / 修好 / 通过 | 声称完成之前；验证条件不允许时走显式降级路径 |
+| [use-grill](use-grill/SKILL.md) | 开工先定档（试验档 / 局部 / 架构），按档位决定流程长度并取得开工批准 | 要新增 / 修改 / 重构代码，说「开工」「开始做」，或拿仓库代码问能不能 / 会不会出问题、只要一个结论时 |
+| [grilling](grilling/SKILL.md) | 把方案当决策树，一轮问完当前可问的问题，每题带推荐答案 | 想压测自己的思路、拷问方案，或说出任何 "grill" 类触发词；不写代码、不建文档 |
+| [to-spec](to-spec/SKILL.md) | 把谈定的内容固化成设计文档，写进 `.docs/<大需求>/specs/<slug>.md`：意图、取舍、决策、验收清单、范围外 | 访谈结束、设计谈定准备冻结意图时 |
+| [to-plan](to-plan/SKILL.md) | 把设计文档变成带状态字段的实施计划，写进 `.docs/<大需求>/plans/<slug>.md`：任务切分、状态、每任务验证项、裁决记录 | 设计已签字、准备排任务时 |
+| [implement](implement/SKILL.md) | 按已签字的实施计划逐任务实现：当前分支、当前会话、不提交，进度就地更新在计划文件里 | 计划已签字、准备写代码时 |
+| [verification](verification/SKILL.md) | 证据先于断言：没有本次实际跑出来的证据，不许说完成 / 修好 / 通过 | 声称完成之前，或回答「做完了吗 / 通过吗 / 修好了吗」 |
 | [constraints](constraints/SKILL.md) | 把这个仓库的「绿」写成 `.docs/CONSTRAINTS.md`（命令 + 底线），并在声称通过前核对这次 diff 有没有放松它 | 仓库没有成文质量门时；要跑构建 / 测试 / 静态检查时；想改测试或阈值让它变绿时 |
-| [code-review](code-review/SKILL.md) | 对一次改动按固定点做评审：Standards（是否合规范）、Spec（是否符合意图，简单改动可省）与质审（代码质量与风险，含方法粒度、分支拆分与可读性）三条线按深度取舍，各配一个并行子代理，发现按 CRITICAL→INFO 分档 | 评审分支、PR、进行中的改动，或「从 X 起评审」 |
-| [tdd](tdd/SKILL.md) | 红 → 绿循环的参考：Spring Boot 业务逻辑单测（JUnit 5 + Mockito + AssertJ，不启上下文、不连库）、什么算值得留下的测试、放哪里、有哪些反模式；重构另走独立任务；与 `ponytail` 的分工：它定验证规模、`tdd` 定红→绿节奏 | 想测试先行构建功能、修 bug 或给业务逻辑补单测时 |
+| [code-review](code-review/SKILL.md) | 按固定点做 Standards、Spec、质审三线评审（简单改动可只跑两线），发现按严重度分档并排汇报 | 评审分支、PR、进行中的改动，或「从 X 起评审」 |
+| [tdd](tdd/SKILL.md) | 红 → 绿循环的参考：Spring Boot 业务逻辑单测（不启上下文、不连库）、测试写在哪一层、有哪些反模式；与 `ponytail` 的分工：它定验证规模、`tdd` 定红→绿节奏 | 想测试先行构建功能、修 bug 或给业务逻辑补单测时 |
 | [debugging](debugging/SKILL.md) | 先找根因，后谈修复；症状消失不等于问题解决 | 遇到报错、测试失败、行为不符预期，在提出任何修复之前 |
 | [domain-modeling](domain-modeling/SKILL.md) | 主动构建并打磨项目的领域模型，维护 `.docs/CONTEXT.md` 与 ADR | 讨论代码库术语、记录或修改 ADR 时 |
-| [codebase-design](codebase-design/SKILL.md) | 重构与深模块（接口小、内部实现多）的共享词汇：模块、接口、深度、接缝、适配器、删除检验；小接口藏大行为 | 重构代码或项目、拆分或合并模块、重新设计接口时 |
-| [spring-boot-conventions](spring-boot-conventions/SKILL.md) | Spring Boot 后端的职责归属、分层与拆分：先读邻居，再判断 Controller / Service / 持久层 / Client 的放置位置；编排类名按 CommandService / QueryService / Validator / Guard 固定；写路径分步编排、读路径 QueryService 取数组装、写接口日志只记异常（成功路径不打、一条日志一行）、注释与一行一件事、对象转换收进 Converter、单测预算可核对 | 新增或修改 Spring Boot 后端代码时；`use-grill` 在写设计前按项目情况加载 |
-| [ponytail](ponytail/SKILL.md) | 极简实现：按「需不需要做 → 已有 → 标准库 → 平台原生 → 已装依赖 → 一行」的顺序逐级判断，只写能跑通的最少代码 | 要写代码时；`use-grill` 在进入实现前加载（试验档除外） |
-| [discuss-mode](discuss-mode/SKILL.md) | 讨论与汇报的输出协议，默认生效：结论先行、跟用户说大白话、事实/推断分清、方案给取舍、风险直说、只留有用的信息 | 任何讨论、汇报、报错都按它输出，不用开启；链上由 `use-grill` 强制加载 |
+| [codebase-design](codebase-design/SKILL.md) | 重构与深模块（接口小、内部实现多）的共享词汇：模块、接口、深度、接缝、适配器、删除检验 | 重构代码或项目、拆分或合并模块、重新设计接口，或抱怨耦合重 / 不好测 / 改一处动全身时 |
+| [spring-boot-conventions](spring-boot-conventions/SKILL.md) | Spring Boot 后端的职责归属、分层与拆分：Controller / Service / Mapper 边界、编排类命名、读写路径、日志、转换与可测性 | 写设计或改后端代码前，先走 `use-grill` 定档 |
+| [ponytail](ponytail/SKILL.md) | 极简实现：按「需不需要做 → 已有 → 标准库 → 平台原生 → 已装依赖 → 一行」逐级判断，只写能跑通的最少代码 | 要写代码时；`use-grill` 在进入实现前加载（试验档除外）；说 ponytail 等触发词时 |
+| [discuss-mode](discuss-mode/SKILL.md) | 讨论与汇报的输出协议，默认生效：结论先行、跟用户说大白话、事实与推断分清、方案给取舍、风险直说 | 任何讨论、汇报、报错都按它输出，不用开启；链上由 `use-grill` 加载 |
 
 `tdd` / `debugging` / `domain-modeling` / `codebase-design` 是配套技能，在对应环节被主链调用，也可以单独使用；`spring-boot-conventions` 同理，由 `use-grill` 在写设计前按项目情况加载；它与 `codebase-design` 共用一套词汇——后者给术语与原则，前者给 Spring 落点与判据，并在文中指回后者。两者要不要同时加载，看这次动的是不是**结构**（矩阵见 `use-grill` 的「写代码前的加载」）。`ponytail` 也是配套技能，由 `use-grill` 在进入实现前加载（试验档除外）。
 

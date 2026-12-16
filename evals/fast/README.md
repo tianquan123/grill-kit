@@ -6,7 +6,6 @@
 
 ```bash
 python3 evals/fast/run.py              # 全部通过才 exit 0
-python3 evals/fast/run.py --expect-red # 建账时的 9 条已知红，逐条对上才 exit 0
 python3 evals/fast/run.py --list
 python3 evals/fast/test_model.py       # 档位/关卡模型的性质测试
 ```
@@ -27,6 +26,4 @@ python3 evals/fast/test_model.py       # 档位/关卡模型的性质测试
 - 新的行为回归：加到 `bugs.py` 标 `llm-only`，在 `evals/cases/` 补 checkpoint；不要写成确定性检查。
 - 改了 `model.py` 的转移：同步改 `evals/INVARIANTS.md` 的证明，再跑 `test_model.py`。
 
-## 建账时的红
-
-当前树上 9 条预期红在 `expected-failures.md`；它们对应 8 条指令冲突 + 1 处悬空引用。修完后默认命令应 exit 0，`--expect-red` 会故意失败——这是预期，不是回归。
+建账时的 9 条预期红（8 条指令冲突 + 1 处悬空引用）已全部修掉；`--expect-red` 与 `expected-failures.md` 随 v3 减重删除，默认命令必须 exit 0。

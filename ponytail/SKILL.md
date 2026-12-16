@@ -1,11 +1,6 @@
 ---
 name: ponytail
-description: >
-  强制采用「真能跑通的最懒方案」：最简单、最短、最少的代码。像一位见多识广的资深开发者：
-  先问这件事是否根本需要做（YAGNI），能用标准库就不自己写，能用平台原生能力就不加依赖，
-  能用一行就不写五十行。用户说 "ponytail"、
-  "be lazy"、"lazy mode"、"simplest solution"、"minimal solution"、"yagni"、"do less"、
-  "shortest path"，或抱怨过度设计、臃肿、样板代码、不必要的依赖时使用。
+description: 强制采用「真能跑通的最懒方案」，只写最少代码。说 ponytail、lazy mode、simplest solution、yagni、do less、shortest path，或抱怨过度设计、臃肿、样板代码、不必要依赖时使用。
 ---
 
 # Ponytail

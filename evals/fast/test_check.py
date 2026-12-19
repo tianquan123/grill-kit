@@ -211,6 +211,7 @@ class CheckTest(unittest.TestCase):
                     '        log.info("order={}", orderService.getOrder(id));',
                     "        Long orderId = orderService.getOrder(id);",
                     "        orderValidator.validatePayable(orderId, 100);",
+                    "        consume(OrderConverter.convert(order));",
                     "    }",
                     "}",
                 ]
@@ -218,11 +219,13 @@ class CheckTest(unittest.TestCase):
         )
         proc = self.run_check()
         self.assertEqual(proc.returncode, 0, proc.stderr)
-        self.assertEqual(proc.stdout.count("[nested-call]"), 2, proc.stdout)
+        self.assertEqual(proc.stdout.count("[nested-call]"), 3, proc.stdout)
         self.assertIn("PayService.java:4 [nested-call]", proc.stdout)
         self.assertIn("PayService.java:5 [nested-call]", proc.stdout)
+        self.assertIn("PayService.java:9 [nested-call]", proc.stdout)
         self.assertIn("requireById", proc.stdout)
         self.assertIn("getProduct", proc.stdout)
+        self.assertIn("OrderConverter.convert", proc.stdout)
 
     def test_more_than_three_parameters_warns(self) -> None:
         self.write("README.md", "base\n")

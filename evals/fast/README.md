@@ -18,7 +18,7 @@ python3 evals/fast/test_check.py       # spring-boot-conventions/check.py 的规
 | deterministic | `checks.py` + `model.py` | 文本互相矛盾、加载条件不一致、悬空引用、关卡顺序 | 模型是否遵守 |
 | llm-only | `evals/cases/` | 实际会话行为（档位行、同回合、结论拆分） | 稳定性、可重复性 |
 
-`bugs.py` 的 20 条账本逐条标了层；12 条 deterministic 必须有对应检查，8 条 llm-only 不在这里跑。
+`bugs.py` 的 25 条账本逐条标了层；17 条 deterministic 必须有对应检查，8 条 llm-only 不在这里跑。
 
 ## 加一条
 

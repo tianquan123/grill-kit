@@ -114,6 +114,8 @@ git -C "$dst" -c user.name=eval -c user.email=eval@local commit -qm base
 
 ## 结果
 
+2026-12-19 技能一致性修复（`code-review` 只读边界、`implement` 的 tdd 条件、`CONSTRAINTS.md` 首次创建时点、加载时机与报告格式例外）后：确定性门 23/23、`test_check` 12/12、model 与 atoms 全过；**本轮未起独立 LLM 会话复跑 local / architecture / review，这三条不声称通过**。
+
 2026-12-10 之前的宿主路径是 Windows（`C:\Users\tianquan\.dsh\skills`、`D:\java\jdk-21`、`D:\apache-maven-3.9.16`）；2026-12-11 至 12-15 中途用过 Linux 宿主（`~/.agents/skills`、`/usr/lib/jvm/jdk-21.0.12-oracle-x64`、`/opt/apache-maven-3.9.16`）；2026-12-16 起回到 Windows（`~/.dsh/skills`、`D:\java\jdk-21`、`D:\apache-maven-3.9.16`）。旧结果按当时环境读。
 
 2026-12-16 领域词汇改为入口索引 + 上下文词表：`.docs/CONTEXT.md` 只做入口（上下文、代码位置、词表链接、关系），术语与不变量进 `.docs/contexts/<中文业务名>/CONTEXT.md`，不再读写 `CONTEXT-MAP.md`（改 `domain-modeling`、`to-spec`、`use-grill`、`tdd`、`code-review`、`codebase-design` 及 architecture 用例）。确定性门 18/18、atoms 112/112、model 通过。随后用一个独立子代理会话跑 architecture（仓库副本 `.eval/arch-v4`；技能已同步到 `~/.dsh/skills`）：

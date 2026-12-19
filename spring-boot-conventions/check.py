@@ -86,7 +86,7 @@ CLASS_RE = re.compile(r"\bclass\s+\w+")
 RECORD_RE = re.compile(r"\brecord\s+([A-Za-z_$][\w$]*)\s*(?:<[^>{}]*>)?\s*\(")
 SERVICE_RECEIVER_RE = re.compile(r"([A-Za-z_$][\w$]*)\s*\.\s*$")
 SERVICE_SUFFIX_RE = re.compile(
-    r"(?:service|mapper|repository|repo|dao|client|gateway|validator|guard|policy)$",
+    r"(?:service|mapper|repository|repo|dao|client|gateway|validator|guard|policy|converter)$",
     re.IGNORECASE,
 )
 DISALLOWED_BEFORE_NAME = {

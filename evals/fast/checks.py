@@ -89,10 +89,107 @@ def tdd_load() -> Check:
         and bool(local)
         and bool(summary)
         and ("不写业务逻辑" in arch or "按判据" in arch)
-        and ("不写验证" in local or "不写业务逻辑" in local)
+        and ("不写验证" in local or "不写业务逻辑" in local or "按判据" in local)
         and ("按判据" in summary or "不写业务逻辑" in summary)
     )
     return Check("tdd_load", ok, "tdd loads only for business logic, in all places")
+
+
+def review_readonly() -> Check:
+    review = read("code-review/SKILL.md")
+    ok = (
+        "评审之后：由 `implement` 或用户处置" in review
+        and "评审者只读" in review
+        and "不改代码" in review
+        and "不重跑修改后的验证" in review
+    )
+    return Check(
+        "review_readonly",
+        ok,
+        "code-review stays read-only; disposition belongs to implement or the user",
+    )
+
+
+def implement_tdd_conditional() -> Check:
+    implement = read("implement/SKILL.md")
+    ok = (
+        "**按 `tdd` 做**" not in implement
+        and "加载了 `tdd` 就按它做" in implement
+        and "未加载" in implement
+        and "任务验证项照走" in implement
+        and "后端写路径按" in implement
+    )
+    return Check(
+        "implement_tdd_conditional",
+        ok,
+        "implement follows tdd only when it is loaded; backend logging stays scoped",
+    )
+
+
+def constraints_before_verify() -> Check:
+    use = read("use-grill/SKILL.md")
+    local = next(
+        (
+            line
+            for line in use.splitlines()
+            if line.startswith("5.")
+            and "CONSTRAINTS.md" in line
+            and "首次创建" in line
+        ),
+        "",
+    )
+    arch = next(
+        (
+            line
+            for line in use.splitlines()
+            if line.startswith("10.")
+            and "CONSTRAINTS.md" in line
+            and "首次创建" in line
+        ),
+        "",
+    )
+    ok = (
+        bool(local)
+        and bool(arch)
+        and "第一次跑验证时" not in use
+        and "第一次用" in read("constraints/SKILL.md")
+    )
+    return Check(
+        "constraints_before_verify",
+        ok,
+        "CONSTRAINTS.md is created before the first verification in local and arch paths",
+    )
+
+
+def load_order_note() -> Check:
+    use = read("use-grill/SKILL.md")
+    row = line_with(use, "| `spring-boot-conventions` |")
+    ok = (
+        bool(row)
+        and "紧跟其后" not in use
+        and "同一阶段" in row
+        and "关卡 1 前" in row
+    )
+    return Check(
+        "load_order_note",
+        ok,
+        "spring-boot-conventions loads in the same phase, no stronger timing claim",
+    )
+
+
+def report_exception() -> Check:
+    implement = read("implement/SKILL.md")
+    discuss = read("discuss-mode/SKILL.md")
+    ok = (
+        "不占 `discuss-mode` 的 15 行正文上限" in implement
+        and "逐条验收清单" in discuss
+        and "不占正文 15 行上限" in discuss
+    )
+    return Check(
+        "report_exception",
+        ok,
+        "itemized acceptance conclusions are exempt from the 15-line cap",
+    )
 
 
 def trigger() -> Check:
@@ -211,6 +308,11 @@ CHECKS = [
     trial_gate,
     constraints_scope,
     tdd_load,
+    review_readonly,
+    implement_tdd_conditional,
+    constraints_before_verify,
+    load_order_note,
+    report_exception,
     trigger,
     review_gate,
     approval_granularity,

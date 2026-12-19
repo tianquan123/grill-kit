@@ -22,12 +22,12 @@ def validate_ledger() -> Check:
     ids = [bug["id"] for bug in BUGS]
     deterministic = [bug for bug in BUGS if bug["layer"] == "deterministic"]
     llm_only = [bug for bug in BUGS if bug["layer"] == "llm-only"]
-    if len(BUGS) != 20:
-        problems.append(f"expected 20 entries, got {len(BUGS)}")
+    if len(BUGS) != 25:
+        problems.append(f"expected 25 entries, got {len(BUGS)}")
     if len(set(ids)) != len(ids):
         problems.append("duplicate bug id")
-    if len(deterministic) != 12:
-        problems.append(f"expected 12 deterministic, got {len(deterministic)}")
+    if len(deterministic) != 17:
+        problems.append(f"expected 17 deterministic, got {len(deterministic)}")
     if len(llm_only) != 8:
         problems.append(f"expected 8 llm-only, got {len(llm_only)}")
     for bug in deterministic:
@@ -36,7 +36,7 @@ def validate_ledger() -> Check:
     for bug in llm_only:
         if bug["check"] is not None:
             problems.append(f"{bug['id']} is llm-only but has a check")
-    return Check("ledger", not problems, "; ".join(problems) or "20 entries (12 + 8)")
+    return Check("ledger", not problems, "; ".join(problems) or "25 entries (17 + 8)")
 
 
 def main(argv: list[str] | None = None) -> int:

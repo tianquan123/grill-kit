@@ -312,11 +312,11 @@ class CheckTest(unittest.TestCase):
         self.write("README.md", "base\n")
         self.commit_base()
         self.write(
-            "src/main/java/com/example/CleanService.java",
+            "src/main/java/com/example/CleanQueryService.java",
             "\n".join(
                 [
                     "package com.example.order;",
-                    "public class CleanService {",
+                    "public class CleanQueryService {",
                     "    public String detail(Long id) {",
                     "        return orderMapper.selectById(id);",
                     "    }",
@@ -339,6 +339,136 @@ class CheckTest(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, proc.stderr)
         self.assertIn("0 warnings", proc.stdout)
         self.assertNotIn("WARNING", proc.stdout)
+
+    def test_new_time_logger_and_nested_construct_rules(self) -> None:
+        self.write("README.md", "base\n")
+        self.commit_base()
+        self.write(
+            "src/main/java/com/example/TimeQueryService.java",
+            "\n".join(
+                [
+                    "package com.example.order;",
+                    "public class TimeQueryService {",
+                    "    public void run(Long id) {",
+                    "        java.util.Date now = new java.util.Date();",
+                    "        logger.info(",
+                    '            "任务成功");',
+                    "        Foo foo = new Foo(orderQueryService.requireById(id));",
+                    "    }",
+                    "}",
+                ]
+            ),
+        )
+        proc = self.run_check()
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertIn("TimeQueryService.java:4 [time-now]", proc.stdout)
+        self.assertIn("TimeQueryService.java:5 [log-multiline]", proc.stdout)
+        self.assertIn("TimeQueryService.java:5 [log-flow]", proc.stdout)
+        self.assertIn("TimeQueryService.java:7 [nested-call]", proc.stdout)
+
+    def test_naming_and_static_field_rules(self) -> None:
+        self.write("README.md", "base\n")
+        self.commit_base()
+        self.write(
+            "src/main/java/com/example/OrderService.java",
+            "package com.example.order;\npublic class OrderService {}\n",
+        )
+        self.write(
+            "src/main/java/com/example/OrderCommandService.java",
+            "\n".join(
+                [
+                    "package com.example.order;",
+                    "public class OrderCommandService {",
+                    "    public static int counter = 0;",
+                    "}",
+                ]
+            ),
+        )
+        self.write(
+            "src/main/java/com/example/OrderQueryService.java",
+            "\n".join(
+                [
+                    "package com.example.order;",
+                    "public class OrderQueryService {",
+                    "    public String find() {",
+                    '        return StringUtils.trim(" x ");',
+                    "    }",
+                    "}",
+                ]
+            ),
+        )
+        self.write(
+            "src/main/java/com/example/OrderDelegate.java",
+            "package com.example.order;\npublic class OrderDelegate {}\n",
+        )
+        self.write(
+            "src/main/java/com/example/OrderChecker.java",
+            "package com.example.order;\npublic class OrderChecker {}\n",
+        )
+        self.write(
+            "src/main/java/com/example/OrderAssembler.java",
+            "package com.example.order;\npublic class OrderAssembler {}\n",
+        )
+        self.write(
+            "src/main/java/com/example/OrderConverter.java",
+            "\n".join(
+                [
+                    "package com.example.order;",
+                    "public interface OrderConverter {",
+                    "    static String convert(String s) {",
+                    "        return StringUtils.trim(s);",
+                    "    }",
+                    "}",
+                ]
+            ),
+        )
+        proc = self.run_check()
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertIn("OrderService.java:1 [naming-service]", proc.stdout)
+        self.assertIn("OrderCommandService.java:3 [public-mutable-static]", proc.stdout)
+        self.assertIn("OrderQueryService.java:4 [static-util-call]", proc.stdout)
+        self.assertNotIn("OrderCommandService.java:1 [naming-service]", proc.stdout)
+        self.assertNotIn("OrderDelegate.java:1 [naming-suffix]", proc.stdout)
+        self.assertIn("OrderChecker.java:1 [naming-suffix]", proc.stdout)
+        self.assertIn("OrderAssembler.java:1 [naming-suffix]", proc.stdout)
+        self.assertNotIn("OrderConverter.java:4 [static-util-call]", proc.stdout)
+
+    def test_test_helper_parameters_and_log_concat(self) -> None:
+        self.write("README.md", "base\n")
+        self.commit_base()
+        self.write(
+            "src/main/java/com/example/LogQueryService.java",
+            "\n".join(
+                [
+                    "package com.example.order;",
+                    "public class LogQueryService {",
+                    "    public void run(Long id) {",
+                    '        log.info("a + b");',
+                    '        log.info("x=" + id);',
+                    '        log.info("x={}", id + 1);',
+                    "    }",
+                    "}",
+                ]
+            ),
+        )
+        self.write(
+            "src/test/java/com/example/OrderTest.java",
+            "\n".join(
+                [
+                    "package com.example.order;",
+                    "class OrderTest {",
+                    "    void helper(String a, String b, String c, String d) {}",
+                    "}",
+                ]
+            ),
+        )
+        proc = self.run_check()
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertEqual(proc.stdout.count("[log-concat]"), 1, proc.stdout)
+        self.assertIn("LogQueryService.java:5 [log-concat]", proc.stdout)
+        self.assertNotIn("LogQueryService.java:4 [log-concat]", proc.stdout)
+        self.assertNotIn("LogQueryService.java:6 [log-concat]", proc.stdout)
+        self.assertNotIn("[param-count]", proc.stdout)
 
 
 if __name__ == "__main__":

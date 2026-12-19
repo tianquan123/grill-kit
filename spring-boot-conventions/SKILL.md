@@ -22,7 +22,7 @@ description: Spring Boot 后端的职责归属、分层与拆分：Controller / 
 | 类别 | 包含 | 怎么偏离 |
 |---|---|---|
 | 硬规则 | [TESTABILITY.md](TESTABILITY.md) 的十条红线、[LOGGING.md](LOGGING.md) 的打点预算与单行写法、[READABILITY.md](READABILITY.md) 的注释位置与「一句一件事」（行宽、换行交给 formatter，不在硬规则内；日志语句例外，见 LOGGING.md） | 只有项目已有相反成文规范时才偏离，并在说明里点名依据 |
-| 默认方向 | [DEFAULTS.md](DEFAULTS.md) 的 11 条原则、[NAMING.md](NAMING.md) 的后缀表与禁用名单、写 / 读路径形态、[CONVERSION.md](CONVERSION.md) 的转换归属 | 项目邻居、技术栈特性或用户要求优先；偏离说明依据、替代方案、代价 |
+| 默认方向 | [DEFAULTS.md](DEFAULTS.md) 的 11 条原则、[NAMING.md](NAMING.md) 的后缀表与禁用名单、写 / 读路径形态、[CONVERSION.md](CONVERSION.md) 的转换归属、[READABILITY.md](READABILITY.md) 的参数对象与无 `record` | 项目邻居、技术栈特性或用户要求优先；偏离说明依据、替代方案、代价 |
 | 判断方法 | [RESPONSIBILITY.md](RESPONSIBILITY.md) 的职责归属与「先读项目：四个问题」 | 方法是用来取证据的，不是默认答案：答案来自项目，不适用时说明项目证据 |
 
 ## 判断顺序
@@ -53,7 +53,17 @@ description: Spring Boot 后端的职责归属、分层与拆分：Controller / 
 python3 <技能目录>/check.py --base HEAD
 ```
 
-它扫描本次 `git diff` 的变更文件（修改的文件只看新增行，新增和未跟踪文件看全文），只输出 warning、不阻断；逐条看一遍，能改的就改。检查范围是 `TESTABILITY.md` 的时间 API 与字段注入、测试禁用项，`LOGGING.md` 的单行日志与敏感字段，Mapper 的 `${}`，新增 Converter 的形态，新增类的禁用后缀，业务代码里方法参数直接嵌套 Service / Mapper / Client 等协作者调用（先赋给具名变量再传参），方法参数超过 3 个时合并成参数对象，以及禁止新增 record 类。职责归属、注释有没有写出意图、mock 数量、方法长度这些要读语义的规则不在脚本里。脚本只是提示，不是质量门。
+它扫描本次 `git diff` 的变更文件（修改的文件只看新增行，新增和未跟踪文件看全文），只输出 warning、不阻断；逐条看一遍，能改的就改。脚本只是提示，不是质量门。检查项与条文出处：
+
+| 检查项 | 出处 |
+|---|---|
+| 时间 API、字段注入、public 可变静态字段、`XxxUtils` 调用、测试禁用项与跳过测试 | [TESTABILITY.md](TESTABILITY.md) 红线 1–3；测试禁用项与 `skipTests` 归 `constraints` |
+| 单行日志、敏感字段、流水账、字符串拼接 | [LOGGING.md](LOGGING.md) |
+| 方法参数超 3 个、新增 `record` 类、参数里嵌套协作者调用 | [READABILITY.md](READABILITY.md)、[NAMING.md](NAMING.md) |
+| 新增禁用后缀与裸 `XxxService` | [NAMING.md](NAMING.md) |
+| Mapper SQL 的 `${}`、新增 Converter 的形态 | [RESPONSIBILITY.md](RESPONSIBILITY.md)、[CONVERSION.md](CONVERSION.md) |
+
+职责归属、注释有没有写出意图、mock 数量、方法长度这些要读语义的规则不在脚本里。
 
 ## 证据不足时
 

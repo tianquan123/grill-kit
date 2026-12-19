@@ -71,13 +71,14 @@ boolean duplicated = record != null && record.txId().equals(cmd.txId());
 ### 什么时候可以一行
 
 - 单次调用直接返回或直接赋值（`return orderMapper.selectById(id);`）。
-- 简单 getter、构造、`record` 装配。
+- 简单 getter、构造、对象装配。
 - 常量、字面量、日志、断言。
 - 一次成型的数据结构（折行交给项目 formatter）。
 
 ### 参数与链式调用
 
-- 参数超过 4 个、或超过项目行宽：每个参数一行；有 formatter 就交给 formatter。日志语句是例外，一条日志必须是一行（见 [LOGGING.md](LOGGING.md)）。
+- **参数不超过 3 个**：业务方法参数超过 3 个时，把相关参数合并成参数对象（`Command` / `Query` / `XxxParams`，普通类，不用 `record`，见 [NAMING.md](NAMING.md)）；构造器和项目既有风格除外。
+- 合并后参数仍多、超过项目行宽时：每个参数一行；有 formatter 就交给 formatter。日志语句是例外，一条日志必须是一行（见 [LOGGING.md](LOGGING.md)）。
 - Builder / Stream：项目里怎么写就怎么写；一次流式处理能读完就别拆，中间夹了业务判断就抽成一个具名步骤。
 
 ### 与工具的关系
@@ -109,5 +110,6 @@ ChannelPayResponse resp = payChannelClient.prePay(req);
 - 连续调三个或更多协作者的方法，每次数据操作都有注释说明取的是什么、意味着什么。
 - 看起来能删的写法（判空、重查、锁、幂等判断）旁边有一句话说明不这么写会怎样。
 - diff 里没有「调用套调用」的入参、没有一行两次调用、没有把三元或长链塞进参数。
+- 业务方法参数不超过 3 个，超过的已合并成参数对象；没有新增 `record` 类（见 [NAMING.md](NAMING.md)）。
 - 注释与代码一致：本次改了行为的地方，注释同步改了。
 

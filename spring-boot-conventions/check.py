@@ -33,13 +33,24 @@ class Finding:
 NOW_RE = re.compile(
     r"\b(?:LocalDate|LocalDateTime|LocalTime|Instant)\.now\s*\("
     r"|\bSystem\.currentTimeMillis\s*\("
-    r"|\bnew\s+Date\s*\("
+    r"|\bnew\s+(?:java\.util\.)?Date\s*\("
 )
 AUTOWIRED_FIELD_RE = re.compile(
     r"@Autowired\s+(?:(?:private|protected|public)\s+)?(?:final\s+)?"
     r"(?:[\w.$<>?,\[\]]+\s+)+\w+\s*;"
 )
-LOG_RE = re.compile(r"\blog\s*\.\s*(?:trace|debug|info|warn|error)\s*\(")
+LOG_RE = re.compile(
+    r"\blog(?:ger)?\s*\.\s*(?:trace|debug|info|warn|error)\s*\("
+)
+LOG_CONCAT_RE = re.compile(
+    r'"(?:[^"\\]|\\.)*"\s*\+|\+\s*"'
+)
+MUTABLE_STATIC_RE = re.compile(
+    r"\bpublic\s+static\s+(?!final\b)(?:[\w.$<>?,\[\]]+\s+)+\w+\s*(?:=|;)"
+)
+STATIC_UTIL_RE = re.compile(
+    r"\b([A-Za-z_$][\w$]*Utils)\s*\.\s*([A-Za-z_$][\w$]*)\s*\("
+)
 CALL_RE = re.compile(r"(?<![\w$])([A-Za-z_$][\w$]*)\s*\(")
 JAVA_KEYWORDS = {
     "if",
@@ -67,7 +78,9 @@ SENSITIVE_RE = re.compile(
 PHONE_RE = re.compile(r"(?<!\d)1[3-9]\d{9}(?!\d)")
 ID_CARD_RE = re.compile(r"(?<!\d)\d{17}[\dXx](?!\d)")
 FLOW_RE = re.compile(r"开始|完成|成功")
-NO_SUFFIX_RE = re.compile(r"(?:Manager|Helper|Utils|Processor|Support)$")
+NO_SUFFIX_RE = re.compile(
+    r"(?:Manager|Helper|Utils|Processor|Support|Checker|Verifier|Gate|Precondition|Assembler)$"
+)
 INTERFACE_RE = re.compile(r"\binterface\s+\w*Converter\b")
 CLASS_RE = re.compile(r"\bclass\s+\w+")
 RECORD_RE = re.compile(r"\brecord\s+([A-Za-z_$][\w$]*)\s*(?:<[^>{}]*>)?\s*\(")
@@ -291,8 +304,6 @@ def iter_calls(text: str):
         prefix = text[max(0, start - 80) : start]
         if re.search(r"@\s*$", prefix):
             continue
-        if re.search(r"\bnew\s+$", prefix):
-            continue
         if re.search(r"\blog(?:ger)?\s*\.\s*$", prefix):
             continue
         open_index = m.end() - 1
@@ -426,53 +437,94 @@ def scan_java(rel: str, text: str, added: set[int], *, is_new: bool) -> list[Fin
                     line_of(code, start),
                     line_of(code, close_index),
                     "nested-call",
-                    f"{name}() 的参数里直接放了 {inner}() 的返回值，先赋给具名变量再传参",
+                    f"{name}() 的参数里直接放了 {inner}() 的返回值，先赋给具名变量再传参（READABILITY.md）",
                 )
 
     for m in AUTOWIRED_FIELD_RE.finditer(code):
         add(
             line_of(code, m.start()),
             "field-autowired",
-            "字段上的 @Autowired；新代码用构造器注入 + private final",
+            "字段上的 @Autowired；新代码用构造器注入 + private final（TESTABILITY.md 红线 4）",
         )
 
-    for name, start, open_index, close_index in method_declarations(code):
-        count = count_parameters(code[open_index + 1 : close_index])
-        if count > 3:
-            add_span(
-                line_of(code, start),
-                line_of(code, close_index),
-                "param-count",
-                f"{name}() 有 {count} 个参数，超过 3 个，合并成参数对象",
-            )
+    if not is_test:
+        for name, start, open_index, close_index in method_declarations(code):
+            count = count_parameters(code[open_index + 1 : close_index])
+            if count > 3:
+                add_span(
+                    line_of(code, start),
+                    line_of(code, close_index),
+                    "param-count",
+                    f"{name}() 有 {count} 个参数，超过 3 个，合并成参数对象（READABILITY.md）",
+                )
 
     for m in RECORD_RE.finditer(code):
         add(
             line_of(code, m.start()),
             "record-class",
-            f"禁止使用 record 类（{m.group(1)}），改成普通类",
+            f"不新增 record 类（{m.group(1)}），参数对象 / DTO / VO 用普通类（NAMING.md）",
         )
 
     for pattern, rule, message in (
-        (r"@SuppressWarnings\b", "test-suppress", "不要用 @SuppressWarnings 压制问题"),
-        (r"assertTrue\s*\(\s*true\s*\)", "assert-true-true", "assertTrue(true) 是空断言"),
+        (
+            r"@SuppressWarnings\b",
+            "test-suppress",
+            "不要用 @SuppressWarnings 压制问题（constraints）",
+        ),
+        (
+            r"assertTrue\s*\(\s*true\s*\)",
+            "assert-true-true",
+            "assertTrue(true) 是空断言（constraints）",
+        ),
     ):
         for m in re.finditer(pattern, code):
             add(line_of(code, m.start()), rule, message)
 
     if is_test:
         for pattern, rule, message in (
-            (r"\bmockStatic\s*\(", "test-mockstatic", "单测不要 mockStatic，先拆依赖"),
-            (r"@SpringBootTest\b", "test-context", "单测不要启动 Spring 上下文"),
-            (r"@(?:Disabled|Ignore)\b", "test-disabled", "不要禁用测试"),
+            (
+                r"\bmockStatic\s*\(",
+                "test-mockstatic",
+                "单测不要 mockStatic，先拆依赖（TESTABILITY.md）",
+            ),
+            (
+                r"@SpringBootTest\b",
+                "test-context",
+                "单测不要启动 Spring 上下文（TESTABILITY.md）",
+            ),
+            (
+                r"@(?:Disabled|Ignore)\b",
+                "test-disabled",
+                "不要禁用测试（constraints）",
+            ),
         ):
             for m in re.finditer(pattern, code):
                 add(line_of(code, m.start()), rule, message)
 
+    if is_main and not is_test:
+        for m in MUTABLE_STATIC_RE.finditer(code):
+            add(
+                line_of(code, m.start()),
+                "public-mutable-static",
+                "public static 可变字段；改成 private static final 不可变常量（TESTABILITY.md 红线 3）",
+            )
+        stem = PurePosixPath(rel).stem
+        if not stem.endswith(("Utils", "Converter", "Policy")):
+            for m in STATIC_UTIL_RE.finditer(code):
+                add(
+                    line_of(code, m.start()),
+                    "static-util-call",
+                    f"业务代码直接调用 {m.group(1)}.{m.group(2)}()；静态工具只允许出现在 Converter 或纯函数（TESTABILITY.md 红线 2）",
+                )
+
     for start, end, call in find_log_calls(comment_free):
-        found: list[str] = []
         if end > start:
-            add_span(start, end, "log-multiline", "日志必须写成一行，不折行")
+            add_span(
+                start,
+                end,
+                "log-multiline",
+                "日志必须写成一行，不折行（LOGGING.md）",
+            )
         sensitive = sorted({m.group(0) for m in SENSITIVE_RE.finditer(call)})
         if PHONE_RE.search(call):
             sensitive.append("手机号")
@@ -483,17 +535,29 @@ def scan_java(rel: str, text: str, added: set[int], *, is_new: bool) -> list[Fin
                 start,
                 end,
                 "log-sensitive",
-                f"日志可能包含敏感信息：{'、'.join(sensitive[:3])}",
+                f"日志可能包含敏感信息：{'、'.join(sensitive[:3])}（LOGGING.md）",
             )
         if FLOW_RE.search(call):
-            add_span(start, end, "log-flow", "日志疑似流水账（开始/完成/成功），成功路径不打")
+            add_span(
+                start,
+                end,
+                "log-flow",
+                "日志疑似流水账（开始/完成/成功），成功路径不打（LOGGING.md）",
+            )
+        if LOG_CONCAT_RE.search(call):
+            add_span(
+                start,
+                end,
+                "log-concat",
+                "日志消息用 + 拼接字符串；值走占位符传参（LOGGING.md）",
+            )
 
     if norm.endswith("mapper.java") or "/mapper/" in norm:
         for m in re.finditer(r"\$\{", comment_free):
             add(
                 line_of(comment_free, m.start()),
                 "sql-dollar",
-                "Mapper SQL 使用 ${} 拼接，改成 #{} 参数绑定",
+                "Mapper SQL 使用 ${} 拼接，改成 #{} 参数绑定（RESPONSIBILITY.md）",
             )
 
     if is_new and rel.endswith("Converter.java"):
@@ -502,14 +566,14 @@ def scan_java(rel: str, text: str, added: set[int], *, is_new: bool) -> list[Fin
             add(
                 line_of(code, bean.start()),
                 "converter-bean",
-                "Converter 应是接口 + static 方法，不注册为 bean",
+                "Converter 应是接口 + static 方法，不注册为 bean（CONVERSION.md）",
             )
         if not INTERFACE_RE.search(code):
             decl = CLASS_RE.search(code)
             add(
                 line_of(code, decl.start()) if decl else 1,
                 "converter-interface",
-                "新 Converter 应写成接口 + static 方法",
+                "新 Converter 应写成接口 + static 方法（CONVERSION.md）",
             )
 
     if is_new and is_main:
@@ -518,7 +582,15 @@ def scan_java(rel: str, text: str, added: set[int], *, is_new: bool) -> list[Fin
             add(
                 1,
                 "naming-suffix",
-                f"{stem} 使用了禁用后缀（Manager / Helper / Utils / Processor / Support）",
+                f"{stem} 使用了禁用后缀（Manager / Helper / Utils / Processor / Support / Checker / Verifier / Gate / Precondition / Assembler）（NAMING.md）",
+            )
+        elif stem.endswith("Service") and not stem.endswith(
+            ("CommandService", "QueryService")
+        ):
+            add(
+                1,
+                "naming-service",
+                f"{stem} 是裸 XxxService；写用例用 XxxCommandService，读用例用 XxxQueryService（NAMING.md）",
             )
 
     return findings
@@ -533,7 +605,7 @@ def scan_build(rel: str, text: str, added: set[int]) -> list[Finding]:
                     rel,
                     i,
                     "build-skip-tests",
-                    "变更里出现 skipTests，确认不是绕过测试",
+                    "变更里出现 skipTests，确认不是绕过测试（constraints）",
                 )
             )
     return findings

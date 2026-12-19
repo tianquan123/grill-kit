@@ -12,6 +12,8 @@
 | 跨边界转换数据形状 | DTO / Command / Query / VO / Converter | 请求、响应、查询和模型转换；转换器无状态、不查库（见 [CONVERSION.md](CONVERSION.md)） | 把持久化对象未经判断当成外部契约 |
 | 承担横切或触发职责 | Validator / Guard / Scheduler / Listener / Config / Aspect | 校验、防护、调度、事件响应、配置和横切处理 | 混入不属于自身的业务流程 |
 
+Mapper 的 SQL 用 `#{}` 参数绑定，不用 `${}` 拼接（SQL 注入）；动态列名 / 排序这类确需 `${}` 时只能来自白名单，并在旁边写清原因。
+
 这些名称不是固定目录要求。项目可能使用 Facade、Domain Service、Manager、Handler 或其他命名；名称不同不代表职责不同，先看实际行为。存量按项目，不强制改名；新代码的后缀按 [NAMING.md](NAMING.md)，不再新增 `Manager` / `Helper` / `Utils` 承担编排或业务逻辑。
 
 Controller 里写一点业务判断不必然越界：先看它依不依赖业务状态（比如订单能不能支付）。依赖状态的规则回业务边界，纯入参校验留在入口。

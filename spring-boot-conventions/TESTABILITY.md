@@ -60,7 +60,7 @@
 
 ## 组装与取数分离
 
-VO 组装、字段映射、百分比换算抽成 `XxxConverter`（接口 + static 方法）：输入是已取好的数据，输出是 VO。转换器没有实例与依赖，可以零 mock 单测，也不用注入；取数失败也不会污染转换逻辑。转换方法里出现第二次 Mapper 调用，说明它其实是一个查询用例，而不是转换器（形态见 [CONVERSION.md](CONVERSION.md)）。
+VO 组装、字段映射、换算抽成 `XxxConverter`，输入是已取好的数据，可零 mock 单测；转换器里出现第二次取数就说明它其实是查询用例。形态与判定见 [CONVERSION.md](CONVERSION.md)，这里不重复。
 
 ## 改法示意
 

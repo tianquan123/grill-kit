@@ -37,11 +37,12 @@
 
 ## 禁用名单
 
-- 新代码不新建 `XxxManager` / `XxxHelper` / `XxxUtils` 承担编排、业务规则或数据操作。它们不携带角色信息，最后都会变成杂物间。
-- `Utils` 只放纯静态函数：无状态、无 IO、不抛业务异常（[TESTABILITY.md](TESTABILITY.md) 红线 2）；`XxxUtils.xxx()` 只允许出现在转换器或纯函数里。
-- `Handler` 只用于框架入口（HTTP / 事件 / 消息监听）；`Processor` / `Support` 这类同义后缀按 Helper 处理，不新增。
+- 新代码不新建 `XxxManager` / `XxxHelper` / `XxxUtils` / `XxxProcessor` / `XxxSupport` 承担编排、业务规则或数据操作；它们不携带角色信息，最后都会变成杂物间。
+- 新代码也不新建 `Utils` 类放纯函数：纯函数归 `Policy` / `Converter`，或放进项目已有工具类。存量 `Utils` 只放纯静态函数：无状态、无 IO、不抛业务异常（[TESTABILITY.md](TESTABILITY.md) 红线 2）；`XxxUtils.xxx()` 只允许出现在转换器或纯函数里。
+- 同义后缀按上一条处理：`Checker` / `Verifier` / `Gate` / `Precondition` 归 `Validator` / `Guard`（见上文「前置检查：Validator 与 Guard」）；`Assembler` 归 `Converter`（[CONVERSION.md](CONVERSION.md)）；`Handler` 只用于框架入口（HTTP / 事件 / 消息监听）。
 - 存量 `Manager` / `Helper` / `Utils` 按项目，不为了改名单独重构；新方法能放进已有可归位的类就放，不再新开第二套。
 - 不建 `CommonXxx` / `BaseXxx` 万能类。
+- 不新增 `record` 类（含局部 record）：参数对象、DTO、VO、领域对象用普通类。项目存量已用 record 时按项目，不为此单独重构。
 
 ## 命名粒度
 
@@ -69,6 +70,6 @@ public class OrderPayCommandService {
 - 每个新增类名说得出「业务对象 + 角色」，后缀在表里。
 - 前置检查落在 `Validator`（数据 / 状态）或 `Guard`（执行门槛），没有 Checker / Verifier / Gate / Precondition。
 - 写用例 `CommandService`、读用例 `QueryService`；没有新建裸 `XxxService`。
-- 没有新增 `Manager` / `Helper` / `Utils` 承担编排或业务逻辑；`Utils` 里只有纯函数。
-- 存量类没有被为了命名而改名。
+- 没有新增 `Manager` / `Helper` / `Utils` / `Processor` / `Support` 或 `Checker` / `Verifier` / `Gate` / `Precondition` / `Assembler` 承担编排或业务逻辑；存量 `Utils` 里只有纯函数。
+- 没有新增 `record` 类；存量类没有被为了命名而改名。
 
